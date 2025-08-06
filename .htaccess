@@ -1,0 +1,15 @@
+# Permitir CORS para desenvolvimento
+Header always set Access-Control-Allow-Origin "*"
+Header always set Access-Control-Allow-Methods "GET, POST, PUT, DELETE, OPTIONS"
+Header always set Access-Control-Allow-Headers "Content-Type, Authorization"
+
+# Redirecionar requisições da API para o backend
+RewriteEngine On
+RewriteRule ^api/check-email$ backend/api/server.php [QSA,L]
+RewriteRule ^api/register-user$ backend/api/server.php [QSA,L]
+RewriteRule ^api/get-wusrvr-data$ backend/api/server.php [QSA,L]
+
+# Para o React Router - redirecionar tudo que não é arquivo para index.html
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^(.*)$ index.html [QSA,L] 

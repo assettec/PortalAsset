@@ -1,0 +1,26 @@
+<config>
+    <core>
+        <server>us1.eam.hxgnsmartcloud.com</server>
+        <ports>
+            <https>443</https>
+        </ports>
+    </core>
+    
+    <credentials>
+        <username>FAPONTE</username>
+        <password>EAsam@030509</password>
+    </credentials>
+    
+    <tenant>
+        <id>BVNPM1735306475_TST</id>
+        <organization>*</organization>
+    </tenant>
+    
+    <api>
+        <endpoints>
+            <wucont>/api/check-email</wucont>
+            <wusrvr>/api/get-wusrvr-data</wusrvr>
+            <register>/api/register-user</register>
+        </endpoints>
+    </api>
+</config> 
