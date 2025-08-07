@@ -1,10 +1,10 @@
 <config>
-    <core>
-        <server>us1.eam.hxgnsmartcloud.com</server>
-        <ports>
-            <https>443</https>
-        </ports>
-    </core>
+<core>
+    <server>us1.eam.hxgnsmartcloud.com</server>
+    <ports>
+        <https>443</https>
+    </ports>
+</core> 
     
     <credentials>
         <username>FAPONTE</username>

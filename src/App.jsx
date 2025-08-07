@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import './App.css';
 import './Modal.css';
 
@@ -14,6 +14,98 @@ function App() {
 
   const [loginLoading, setLoginLoading] = useState(false);
   const [loginError, setLoginError] = useState('');
+
+  // CONTROLA scroll quando teclado abre/fecha na página de login - SOLUÇÃO AGRESSIVA
+  useEffect(() => {
+    let originalHeight = window.innerHeight;
+    let isKeyboardOpen = false;
+
+    const preventScroll = (e) => {
+      if (isKeyboardOpen) {
+        e.preventDefault();
+        e.stopPropagation();
+        return false;
+      }
+    };
+
+    const handleResize = () => {
+      const newHeight = window.innerHeight;
+      const heightDifference = originalHeight - newHeight;
+
+      // Consideramos teclado aberto se a altura diminuiu significativamente
+      if (heightDifference > 100 && !isKeyboardOpen) {
+        isKeyboardOpen = true;
+        document.body.classList.add('keyboard-open');
+        console.log('Teclado aberto detectado na página de login - altura diminuiu:', heightDifference);
+        
+        // BLOQUEIA eventos de scroll
+        document.addEventListener('touchmove', preventScroll, { passive: false });
+        document.addEventListener('wheel', preventScroll, { passive: false });
+        document.addEventListener('scroll', preventScroll, { passive: false });
+        
+        // BLOQUEIA no login-container também
+        const loginContainer = document.querySelector('.login-container');
+        if (loginContainer) {
+          loginContainer.addEventListener('touchmove', preventScroll, { passive: false });
+          loginContainer.addEventListener('wheel', preventScroll, { passive: false });
+          loginContainer.addEventListener('scroll', preventScroll, { passive: false });
+        }
+      } 
+      // Consideramos teclado fechado se a altura voltou ao normal
+      else if (heightDifference < 50 && isKeyboardOpen) {
+        isKeyboardOpen = false;
+        document.body.classList.remove('keyboard-open');
+        console.log('Teclado fechado detectado na página de login - altura restaurada');
+        originalHeight = newHeight;
+        
+        // REMOVE eventos de scroll
+        document.removeEventListener('touchmove', preventScroll);
+        document.removeEventListener('wheel', preventScroll);
+        document.removeEventListener('scroll', preventScroll);
+        
+        // REMOVE do login-container também
+        const loginContainer = document.querySelector('.login-container');
+        if (loginContainer) {
+          loginContainer.removeEventListener('touchmove', preventScroll);
+          loginContainer.removeEventListener('wheel', preventScroll);
+          loginContainer.removeEventListener('scroll', preventScroll);
+        }
+      }
+    };
+
+    const handleFocusIn = (e) => {
+      const isInLoginForm = e.target.closest('.login-container');
+      if (isInLoginForm && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.tagName === 'SELECT')) {
+        // Força scroll para o elemento
+        setTimeout(() => {
+          e.target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }, 300);
+      }
+    };
+
+    window.addEventListener('resize', handleResize);
+    document.addEventListener('focusin', handleFocusIn);
+
+    return () => {
+      window.removeEventListener('resize', handleResize);
+      document.removeEventListener('focusin', handleFocusIn);
+      
+      // Remove eventos de scroll
+      document.removeEventListener('touchmove', preventScroll);
+      document.removeEventListener('wheel', preventScroll);
+      document.removeEventListener('scroll', preventScroll);
+      
+      // Remove do login-container
+      const loginContainer = document.querySelector('.login-container');
+      if (loginContainer) {
+        loginContainer.removeEventListener('touchmove', preventScroll);
+        loginContainer.removeEventListener('wheel', preventScroll);
+        loginContainer.removeEventListener('scroll', preventScroll);
+      }
+      
+      document.body.classList.remove('keyboard-open');
+    };
+  }, []);
 
   const handleLogin = async (e) => {
     e.preventDefault();
@@ -44,10 +136,10 @@ function App() {
       try {
         // Verificar se o email existe na WUCONT
         const response = await fetch('/api/check-email', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ email: loginEmail })
-        });
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: loginEmail })
+      });
         
         const data = await response.json();
         console.log('Resposta da verificação:', data);
@@ -147,13 +239,13 @@ function App() {
           const hxgnUrl = `https://${server}/web/base/portallogindisp?tenant=${tenant}`;
           console.log('SSO URL:', hxgnUrl);
           window.location.href = hxgnUrl;
-        } else {
+      } else {
           // Fallback para configurações hardcoded
           const tenant = 'BVNPM1735306475_TST';
           const hxgnUrl = `https://us1.eam.hxgnsmartcloud.com/web/base/portallogindisp?tenant=${tenant}`;
           console.log('SSO URL (fallback):', hxgnUrl);
           window.location.href = hxgnUrl;
-        }
+      }
       } catch (error) {
         console.error('Erro ao buscar configurações:', error);
         // Fallback para configurações hardcoded
@@ -265,10 +357,8 @@ function App() {
           <button type="button" className="register-btn" onClick={() => { setShowRegister(true); setRegForm(f => ({ ...f, email: '' })); setRegisterMsg(''); }}>Criar uma conta</button>
         </form>
         <div className="info">
+          <img src="/AssetLogo.png" alt="Asset Logo" className="asset-logo-small" />
           <p>Ao clicar em Entrar, você será redirecionado para a tela oficial da Microsoft© para autenticação segura.<br />Sua senha nunca será armazenada ou visualizada por este sistema.</p>
-          <div className="info-footer">
-            <img src="/AssetLogo.png" alt="Asset Logo" className="asset-logo-small" />
-          </div>
         </div>
       </div>
       <div className="footer">&copy; 2025 Asset. Todos os direitos reservados.</div>

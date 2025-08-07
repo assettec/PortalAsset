@@ -5,6 +5,57 @@
   box-sizing: border-box;
 }
 
+/* Previne zoom em toda a aplicação */
+html, body {
+  -webkit-text-size-adjust: 100%;
+  -ms-text-size-adjust: 100%;
+  touch-action: manipulation;
+  overflow-x: hidden;
+  /* Garante background consistente */
+  background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 100%);
+  min-height: 100vh;
+  min-height: -webkit-fill-available;
+}
+
+/* PREVINE scroll no body quando modal está ativo */
+body.modal-open {
+  overflow: hidden !important;
+  position: fixed;
+  width: 100%;
+  height: 100%;
+}
+
+/* PREVINE scroll quando teclado está aberto - SOLUÇÃO BASEADA EM RESIZE */
+body.keyboard-open {
+  overflow: hidden !important;
+  position: fixed !important;
+  width: 100% !important;
+  height: 100% !important;
+  touch-action: none !important;
+}
+
+/* Container do formulário quando teclado está aberto */
+.keyboard-open .nova-solicitacao-content {
+  position: fixed !important;
+  top: 0 !important;
+  left: 0 !important;
+  right: 0 !important;
+  bottom: 0 !important;
+  overflow: hidden !important;
+  transform: translate3d(0, 0, 0) !important;
+}
+
+/* Solução específica para iOS */
+@supports (-webkit-overflow-scrolling: touch) {
+  .nova-solicitacao-content {
+    -webkit-overflow-scrolling: touch;
+  }
+  
+  body.keyboard-open {
+    position: absolute !important;
+  }
+}
+
 .mobile-dashboard {
   min-height: 100vh;
   width: 100vw;
@@ -15,6 +66,14 @@
   flex-direction: column;
   overflow: hidden;
   position: relative;
+}
+
+/* QUANDO modal está ativo, dashboard NÃO deve ter scroll */
+.mobile-dashboard.modal-active {
+  overflow: hidden !important;
+  position: fixed;
+  width: 100%;
+  height: 100%;
 }
 
 /* ===== HEADER PREMIUM ===== */
@@ -942,4 +1001,316 @@
 
 
 /* ===== ANIMAÇÕES REMOVIDAS PARA MELHOR EXPERIÊNCIA ===== */
-/* Animações de entrada removidas para evitar delays na troca de telas */ 
+/* Animações de entrada removidas para evitar delays na troca de telas */
+
+/* ===== NOVA SOLICITAÇÃO - TELA PREMIUM FULLSCREEN ===== */
+.nova-solicitacao-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 100%);
+  z-index: 2000;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  /* Previne zoom do teclado */
+  touch-action: manipulation;
+  -webkit-text-size-adjust: 100%;
+  -ms-text-size-adjust: 100%;
+  /* Força background completo */
+  min-height: 100vh;
+  min-height: -webkit-fill-available;
+  /* ISOLA o scroll do modal */
+  isolation: isolate;
+}
+
+.nova-solicitacao-content {
+  width: 100%;
+  height: 100vh;
+  height: -webkit-fill-available;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  /* Força viewport estável */
+  position: relative;
+  /* Garante background completo */
+  background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 100%);
+}
+
+.nova-solicitacao-header {
+  background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
+  padding: 20px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  flex-shrink: 0;
+  min-height: 70px;
+}
+
+.nova-solicitacao-header h2 {
+  color: white;
+  font-size: 18px;
+  font-weight: 700;
+  margin: 0;
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+}
+
+.nova-solicitacao-form {
+  padding: 24px;
+  overflow-y: scroll;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  min-height: 0;
+  -webkit-overflow-scrolling: touch;
+  scroll-behavior: smooth;
+  /* Força scroll funcional */
+  height: 100%;
+  position: relative;
+  /* Garante background completo */
+  background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 100%);
+}
+
+.nova-solicitacao-form .form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.nova-solicitacao-form label {
+  color: white;
+  font-weight: 600;
+  font-size: 14px;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+}
+
+.nova-solicitacao-form input,
+.nova-solicitacao-form textarea,
+.nova-solicitacao-form select {
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 12px;
+  padding: 14px 16px;
+  color: white;
+  font-size: 16px; /* Previne zoom no iOS */
+  font-weight: 500;
+  transition: all 0.3s ease;
+  backdrop-filter: blur(10px);
+  /* Previne zoom do teclado */
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  appearance: none;
+  /* Força tamanho estável */
+  max-height: none;
+  min-height: auto;
+}
+
+.nova-solicitacao-form input::placeholder,
+.nova-solicitacao-form textarea::placeholder {
+  color: rgba(255, 255, 255, 0.6);
+}
+
+.nova-solicitacao-form input:focus,
+.nova-solicitacao-form textarea:focus,
+.nova-solicitacao-form select:focus {
+  outline: none;
+  border-color: #3b82f6;
+  background: rgba(255, 255, 255, 0.15);
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2);
+}
+
+.nova-solicitacao-form textarea {
+  resize: none; /* Previne redimensionamento que pode causar problemas */
+  min-height: 100px;
+  max-height: 200px; /* Limita altura máxima */
+  font-family: inherit;
+  font-size: 16px; /* Mantém consistente */
+  line-height: 1.4; /* Melhora legibilidade */
+}
+
+.nova-solicitacao-form select {
+  cursor: pointer;
+}
+
+.nova-solicitacao-form select option {
+  background: #2d2d2d;
+  color: white;
+  padding: 8px;
+}
+
+.form-actions {
+  display: flex;
+  gap: 12px;
+  margin-top: 8px;
+  padding-top: 20px;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.btn-primary,
+.btn-secondary {
+  flex: 1;
+  padding: 14px 20px;
+  border-radius: 12px;
+  font-weight: 600;
+  font-size: 14px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  border: none;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
+  color: white;
+  box-shadow: 0 4px 15px rgba(59, 130, 246, 0.3);
+}
+
+.btn-primary:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(59, 130, 246, 0.4);
+}
+
+.btn-primary:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.btn-secondary {
+  background: rgba(255, 255, 255, 0.1);
+  color: white;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  backdrop-filter: blur(10px);
+}
+
+.btn-secondary:hover {
+  background: rgba(255, 255, 255, 0.2);
+  transform: translateY(-1px);
+}
+
+/* Responsividade para Nova Solicitação */
+@media (max-width: 480px) {
+  .nova-solicitacao-overlay {
+    /* Força viewport estável */
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    /* Garante background completo */
+    min-height: 100vh;
+    min-height: -webkit-fill-available;
+  }
+  
+  .nova-solicitacao-content {
+    /* Garante altura total */
+    height: 100vh;
+    height: -webkit-fill-available;
+    /* Garante background completo */
+    background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 100%);
+  }
+  
+  .nova-solicitacao-header {
+    padding: 16px 20px;
+    min-height: 60px;
+  }
+  
+  .nova-solicitacao-header h2 {
+    font-size: 16px;
+  }
+  
+  .nova-solicitacao-form {
+    padding: 20px;
+    gap: 16px;
+    /* Força scroll funcional em mobile */
+    overflow-y: scroll;
+    -webkit-overflow-scrolling: touch;
+    flex: 1;
+    min-height: 0;
+  }
+  
+  .nova-solicitacao-form input,
+  .nova-solicitacao-form textarea,
+  .nova-solicitacao-form select {
+    padding: 12px 14px;
+    font-size: 16px; /* Mantém 16px para prevenir zoom */
+  }
+  
+  .form-actions {
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 20px;
+    padding-bottom: 20px; /* Espaço extra para garantir visibilidade */
+  }
+  
+  .btn-primary,
+  .btn-secondary {
+    padding: 12px 16px;
+    font-size: 14px;
+    min-height: 44px; /* Área de toque mínima */
+  }
+  
+  /* Quando o teclado está ativo */
+  .nova-solicitacao-form:focus-within {
+    background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 100%);
+  }
+  
+  /* Garante que o background cubra toda a área visível */
+  .nova-solicitacao-overlay::before {
+    content: '';
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 100%);
+    z-index: -1;
+    pointer-events: none;
+  }
+  
+  /* BLOQUEIA scroll quando teclado está aberto em mobile */
+  body.keyboard-open {
+    overflow: hidden !important;
+    position: fixed !important;
+    width: 100% !important;
+    height: 100% !important;
+    top: 0 !important;
+    left: 0 !important;
+  }
+}
+
+@media (min-width: 481px) and (max-width: 768px) {
+  .nova-solicitacao-header {
+    padding: 18px 24px;
+  }
+  
+  .nova-solicitacao-form {
+    padding: 24px;
+  }
+  
+  .form-actions {
+    margin-bottom: 24px;
+  }
+}
+
+@media (min-width: 769px) {
+  .nova-solicitacao-header {
+    padding: 20px 28px;
+  }
+  
+  .nova-solicitacao-form {
+    padding: 28px;
+  }
+  
+  .form-actions {
+    margin-bottom: 28px;
+  }
+} 
