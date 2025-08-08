@@ -21,6 +21,7 @@
             <wucont>/api/check-email</wucont>
             <wusrvr>/api/get-wusrvr-data</wusrvr>
             <register>/api/register-user</register>
+            <wustrc>/api/get-equipments</wustrc>
         </endpoints>
     </api>
 </config> 

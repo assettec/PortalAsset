@@ -50,6 +50,26 @@ if ($method === 'POST' && preg_match('#/api/check-email$#', $uri)) {
     exit;
 }
 
+if ($method === 'GET' && preg_match('#/api/get-equipments$#', $uri)) {
+    // Headers para evitar cache
+    header('Cache-Control: no-cache, no-store, must-revalidate');
+    header('Pragma: no-cache');
+    header('Expires: 0');
+    
+    require_once __DIR__ . '/wustrcDataFetcher.php';
+    $result = fetchWustrcData();
+    echo json_encode($result);
+    exit;
+}
+
+if ($method === 'POST' && preg_match('#/api/submit-service-request$#', $uri)) {
+    require_once __DIR__ . '/submitServiceRequest.php';
+    $input = json_decode(file_get_contents('php://input'), true) ?? [];
+    $result = submitServiceRequest($input);
+    echo json_encode($result);
+    exit;
+}
+
 // Para debug: mostre a URI recebida
 // echo json_encode(['uri' => $uri]); exit;
 
