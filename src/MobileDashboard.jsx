@@ -1,8 +1,10 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useContext } from 'react';
 import { Html5Qrcode, Html5QrcodeScanType } from 'html5-qrcode';
 import './MobileDashboard.css';
+import { I18nContext } from './i18n.jsx';
 
 function MobileDashboard() {
+  const { t, lang, setLang } = useContext(I18nContext);
   const [userEmail, setUserEmail] = useState('');
   const [wusrvrData, setWusrvrData] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -676,7 +678,7 @@ function MobileDashboard() {
       console.log('Equipamento não encontrado para:', cleanCode);
       // Se não encontrar, mostrar no campo de busca para o usuário refinar
       setEquipmentSearchTerm(cleanCode);
-      alert(`Equipamento \"${cleanCode}\" não encontrado. Verifique se o QR code está correto.`);
+      alert(t('equipNotFound', { code: cleanCode }));
     }
   };
 
@@ -728,7 +730,6 @@ function MobileDashboard() {
   // Funções de contagem e filtro
   const getStatusCount = (status) => {
     if (!wusrvrData || wusrvrData.length === 0) return 0;
-    
     const statusLower = status.toLowerCase();
     return wusrvrData.filter(item => {
       const itemStatus = item['Status Solicitacao']?.toLowerCase() || '';
@@ -823,7 +824,7 @@ function MobileDashboard() {
         }
       } catch (e) {
         console.error('Erro ao iniciar câmera (React overlay):', e);
-        alert('Não foi possível iniciar a câmera. Verifique as permissões.');
+        alert(t('failedCamera'));
         setShowCamera(false);
       }
     };
@@ -868,7 +869,7 @@ function MobileDashboard() {
     const required = ['equipamento','departamento','detalhes','continuarTrabalho','impacto','categoria'];
     for (const field of required) {
       if (!novaSolicitacaoForm[field] || String(novaSolicitacaoForm[field]).trim() === '') {
-        alert('Preencha todos os campos obrigatórios.');
+        alert(t('formValidationRequired'));
         setFormLoading(false);
         return;
       }
@@ -897,11 +898,11 @@ function MobileDashboard() {
         throw new Error(result.message || 'Falha no envio');
       }
 
-      alert('Solicitação enviada com sucesso!');
+      alert(t('requestSentSuccess'));
       closeNovaSolicitacao();
     } catch (error) {
       console.error('Erro ao enviar solicitação:', error);
-      alert('Erro ao enviar solicitação. Tente novamente.');
+      alert(t('requestSendError'));
     } finally {
       setFormLoading(false);
     }
@@ -931,9 +932,9 @@ function MobileDashboard() {
   if (error) {
     return (
       <div className="mobile-error">
-        <h2>Erro</h2>
+        <h2>{t('error')}</h2>
         <p>{error}</p>
-        <button onClick={() => window.location.href = '/'}>Voltar ao Login</button>
+        <button onClick={() => window.location.href = '/'}>{t('backToLogin')}</button>
       </div>
     );
   }
@@ -944,44 +945,45 @@ function MobileDashboard() {
       <header className="mobile-header">
         <img src="/CNPEM-logo.png" alt="CNPEM Logo" className="header-logo" />
           <div className="user-info">
-          <span className="user-name">{userEmail || 'Usuário'}</span>
-          <button type="button" className="menu-btn" onClick={toggleDrawer} aria-label="Abrir menu" />
+          <span className="user-name">{userEmail || t('user')}</span>
+          <button type="button" className="menu-btn" onClick={toggleDrawer} aria-label={t('openMenu')} />
         </div>
       </header>
 
       {/* Drawer lateral */}
       <div className={`side-drawer ${showDrawer ? 'open' : ''}`} onClick={(e)=>e.stopPropagation()}>
         <div className="drawer-header">
-          <div className="drawer-title">Menu</div>
+          <div className="drawer-title">{t('menu')}</div>
           <button type="button" className="drawer-close" onClick={toggleDrawer}> </button>
         </div>
         <div className="drawer-list">
           <div className="drawer-profile">
             <div className="avatar">{(userEmail || 'U').slice(0,1).toUpperCase()}</div>
             <div className="profile-info">
-              <div className="profile-name">{userEmail || 'Usuário'}</div>
-              <div className="profile-sub">Conta CNPEM</div>
+              <div className="profile-name">{userEmail || t('user')}</div>
+              <div className="profile-sub">{t('cnpemAccount')}</div>
             </div>
           </div>
           <div className="drawer-item" onClick={toggleTheme}>
             <div className="drawer-left">
               <span className={`drawer-icon ${isLight ? 'sun' : 'moon'}`} />
-              <span className="drawer-text">Modo light</span>
+              <span className="drawer-text">{t('themeLight')}</span>
             </div>
-            <span className="drawer-status">{isLight ? 'Ativo' : 'Desligado'}</span>
+            <span className="drawer-status">{isLight ? t('statusOn') : t('statusOff')}</span>
           </div>
           <div className="drawer-item">
             <div className="drawer-left">
               <span className="drawer-icon globe" />
-              <span className="drawer-text">Idioma</span>
+              <span className="drawer-text">{t('language')}</span>
             </div>
-            <select className="drawer-select">
+            <select className="drawer-select" value={lang} onChange={(e)=> setLang(e.target.value)}>
               <option value="pt">Português (PT-BR)</option>
               <option value="en">English</option>
+              <option value="es">Español</option>
             </select>
           </div>
           <button className="drawer-item-btn drawer-logout" onClick={handleLogout}>
-            <span className="drawer-left"><span className="drawer-icon logout" /><span className="drawer-text">Sair</span></span>
+            <span className="drawer-left"><span className="drawer-icon logout" /><span className="drawer-text">{t('logout')}</span></span>
           </button>
         </div>
       </div>
@@ -993,13 +995,13 @@ function MobileDashboard() {
           className={`nav-tab ${activeTab === 'dashboard' ? 'active' : ''}`}
           onClick={() => setActiveTab('dashboard')}
         >
-          Dashboard
+          {t('dashboard')}
         </button>
         <button 
           className={`nav-tab ${activeTab === 'solicitacoes' ? 'active' : ''}`}
           onClick={() => setActiveTab('solicitacoes')}
         >
-          Solicitações
+          {t('requests')}
         </button>
 
       </nav>
@@ -1008,35 +1010,35 @@ function MobileDashboard() {
       <main className="mobile-content">
         {activeTab === 'dashboard' && (
           <div className="dashboard-tab">
-            <h2>Dashboard</h2>
+            <h2>{t('dashboard')}</h2>
             <div className="stats-grid">
               <div className="stat-card" onClick={() => handleStatusFilter('todas')}>
-                <h3>Total</h3>
+                <h3>{t('total')}</h3>
                 <span className="stat-number">
                   {loading ? <div className="loading-dots">...</div> : wusrvrData.length}
                 </span>
               </div>
               <div className="stat-card" onClick={() => handleStatusFilter('abertas')}>
-                <h3>Em Aberto</h3>
+                <h3>{t('open')}</h3>
                 <span className="stat-number">
                   {loading ? <div className="loading-dots">...</div> : getStatusCount('abertas')}
                 </span>
               </div>
               <div className="stat-card" onClick={() => handleStatusFilter('fechadas')}>
-                <h3>Fechadas</h3>
+                <h3>{t('closed')}</h3>
                 <span className="stat-number">
                   {loading ? <div className="loading-dots">...</div> : getStatusCount('fechadas')}
                 </span>
               </div>
               <div className="stat-card" onClick={() => handleStatusFilter('canceladas')}>
-                <h3>Canceladas</h3>
+                <h3>{t('cancelled')}</h3>
                 <span className="stat-number">
                   {loading ? <div className="loading-dots">...</div> : getStatusCount('canceladas')}
                 </span>
               </div>
               {getStatusCount('acompanhamento') > 0 && (
                 <div className="stat-card" onClick={() => handleStatusFilter('acompanhamento')}>
-                  <h3>Acompanhamento</h3>
+                  <h3>{t('monitoring')}</h3>
                   <span className="stat-number">
                     {loading ? <div className="loading-dots">...</div> : getStatusCount('acompanhamento')}
                   </span>
@@ -1045,13 +1047,13 @@ function MobileDashboard() {
             </div>
             
             <div className="quick-actions">
-              <h3>Ações Rápidas</h3>
+              <h3>{t('quickActions')}</h3>
               <div className="action-buttons">
                 <button className="action-btn" onClick={() => setActiveTab('solicitacoes')}>
-                  Ver Solicitações
+                  {t('viewRequests')}
                 </button>
                 <button className="action-btn" onClick={handleNovaSolicitacao}>
-                  Nova Solicitação
+                  {t('newRequest')}
                 </button>
               </div>
             </div>
@@ -1061,14 +1063,14 @@ function MobileDashboard() {
         {activeTab === 'solicitacoes' && (
           <div className="solicitacoes-tab">
             <div className="solicitacoes-header">
-              <h2>Solicitações de Serviço</h2>
+              <h2>{t('serviceRequests')}</h2>
               {statusFilter && (
                 <div className="filter-info">
                   <span className="filter-badge">
-                    Filtro: {statusFilter.charAt(0).toUpperCase() + statusFilter.slice(1)}
+                    {t('filter')}: {statusFilter.charAt(0).toUpperCase() + statusFilter.slice(1)}
                   </span>
                   <button className="clear-filter-btn" onClick={clearFilter}>
-                    Limpar Filtro
+                    {t('clearFilter')}
                   </button>
               </div>
               )}
@@ -1076,7 +1078,7 @@ function MobileDashboard() {
             <div className="solicitacoes-list">
               {loading ? (
                 <div className="loading-solicitacoes">
-                  <div className="loading-dots">Carregando solicitações...</div>
+                  <div className="loading-dots">{t('loadingRequests')}</div>
               </div>
               ) : getFilteredData().length > 0 ? (
                 getFilteredData().map((item, index) => (
@@ -1086,30 +1088,30 @@ function MobileDashboard() {
                     onClick={() => handleCardClick(item)}
                   >
                     <div className="card-header">
-                      <h4>Solicitação #{item['Numero Solicitacao']}</h4>
+                      <h4>{t('request')} #{item['Numero Solicitacao']}</h4>
                       <span className={`status-badge ${getStatusClass(item['Status Solicitacao'])}`}>
                         {item['Status Solicitacao']}
                       </span>
                     </div>
                     <div className="card-content">
                       <div className="card-field">
-                        <label>Data:</label>
+                        <label>{t('date')}:</label>
                         <span>{formatDate(item['Data Solicitacao'])}</span>
                       </div>
                       <div className="card-field">
-                        <label>Equipamento:</label>
+                        <label>{t('equipment')}:</label>
                         <span>{item['Equipamento']}</span>
                       </div>
                       <div className="card-field">
-                        <label>Descrição:</label>
+                        <label>{t('equipmentDesc')}:</label>
                         <span>{item['Desc Equipamento']}</span>
                       </div>
                       <div className="card-field">
-                        <label>Ordem de Serviço:</label>
+                        <label>{t('workOrder')}:</label>
                         <span>{item['Ordem de Servico']}</span>
                       </div>
                       <div className="card-field">
-                        <label>Detalhes:</label>
+                        <label>{t('details')}:</label>
                         <span>{item['Detalhes Solicitacao']}</span>
                       </div>
               </div>
@@ -1117,7 +1119,7 @@ function MobileDashboard() {
                 ))
               ) : (
                 <div className="no-data">
-                  <p>Nenhuma solicitação encontrada</p>
+                  <p>{t('noData')}</p>
               </div>
               )}
             </div>
@@ -1132,41 +1134,37 @@ function MobileDashboard() {
         <div className="modal-overlay" onClick={closeCardDetail}>
           <div className="modal-content" onClick={(e) => e.stopPropagation()}>
             <div className={`modal-header ${getStatusClass(selectedCard['Status Solicitacao'])}`}>
-              <h3>Solicitação #{selectedCard['Numero Solicitacao']}</h3>
+              <h3>{t('request')} #{selectedCard['Numero Solicitacao']}</h3>
               <button className="close-btn" onClick={closeCardDetail}>&times;</button>
               </div>
             <div className="modal-body">
               <div className={`modal-field status-field ${getStatusClass(selectedCard['Status Solicitacao'])}`}>
-                <label>Status:</label>
+                <label>{t('status')}:</label>
                 <span>{selectedCard['Status Solicitacao']}</span>
               </div>
               <div className="modal-field">
-                <label>Data da Solicitação:</label>
+                <label>{t('requestDate')}:</label>
                 <span>{formatDate(selectedCard['Data Solicitacao'])}</span>
               </div>
               <div className="modal-field">
-                <label>E-mail:</label>
+                <label>{t('email')}:</label>
                 <span>{selectedCard['e-mail principal']}</span>
               </div>
               <div className="modal-field">
-                <label>Equipamento:</label>
+                <label>{t('equipment')}:</label>
                 <span>{selectedCard['Equipamento']}</span>
               </div>
               <div className="modal-field">
-                <label>Descrição do Equipamento:</label>
+                <label>{t('equipmentDesc')}:</label>
                 <span>{selectedCard['Desc Equipamento']}</span>
               </div>
               <div className="modal-field">
-                <label>Ordem de Serviço:</label>
+                <label>{t('workOrder')}:</label>
                 <span>{selectedCard['Ordem de Servico']}</span>
               </div>
               <div className="modal-field">
-                <label>Evolução da Ordem:</label>
+                <label>{t('evolution')}:</label>
                 <span>{selectedCard['Evolucao Ordem de Servico']}</span>
-              </div>
-              <div className="modal-field">
-                <label>Detalhes da Solicitação:</label>
-                <span>{selectedCard['Detalhes Solicitacao']}</span>
               </div>
               </div>
             </div>
@@ -1178,13 +1176,13 @@ function MobileDashboard() {
         <div className="nova-solicitacao-overlay">
           <div className="nova-solicitacao-content">
             <div className="nova-solicitacao-header">
-              <h2>Nova Solicitação de Serviço</h2>
+              <h2>{t('newServiceRequest')}</h2>
               <button className="close-btn" onClick={closeNovaSolicitacao}>&times;</button>
               </div>
             
             <form onSubmit={handleSubmitNovaSolicitacao} className="nova-solicitacao-form">
               <div className="form-group">
-                <label htmlFor="equipamento">Equipamento *</label>
+                <label htmlFor="equipamento">{t('equipmentLabel')}</label>
                 <div className="equipment-input-container">
                   <div className="equipment-input-wrapper">
                     <input
@@ -1203,14 +1201,14 @@ function MobileDashboard() {
                         setTimeout(() => setShowEquipmentDropdown(false), 200);
                       }}
                       required
-                      placeholder="Digite ou clique para selecionar"
+                      placeholder={t('typeOrClick')}
                     />
                     <button
                       type="button"
                       className="equipment-select-btn"
                       onClick={openEquipmentModal}
                       disabled={equipmentsLoading}
-                      aria-label="Selecionar equipamento"
+                      aria-label={t('selectEquipment')}
                     ></button>
               </div>
 
@@ -1233,11 +1231,11 @@ function MobileDashboard() {
                       ))}
               </div>
                   )}
+                </div>
               </div>
-            </div>
 
               <div className="form-group">
-                <label htmlFor="departamento">Departamento Solicitante *</label>
+                <label htmlFor="departamento">{t('departmentLabel')}</label>
                 <div className="department-input-container">
                   <div className="department-input-wrapper">
                     <input
@@ -1256,14 +1254,14 @@ function MobileDashboard() {
                         setTimeout(() => setShowDepartmentDropdown(false), 200);
                       }}
                       required
-                      placeholder="Digite ou clique para selecionar"
+                      placeholder={t('typeOrClick')}
                     />
                     <button
                       type="button"
                       className="department-select-btn"
                       onClick={openDepartmentModal}
                       disabled={departmentsLoading}
-                      aria-label="Selecionar departamento"
+                      aria-label={t('selectDepartment')}
                     ></button>
           </div>
 
@@ -1287,20 +1285,20 @@ function MobileDashboard() {
               </div>
 
               <div className="form-group">
-                <label htmlFor="detalhes">Detalhes da Solicitação *</label>
+                <label htmlFor="detalhes">{t('requestDetailsLabel')}</label>
                 <textarea
                   id="detalhes"
                   name="detalhes"
                   value={novaSolicitacaoForm.detalhes}
                   onChange={handleFormChange}
                   required
-                  placeholder="Descreva detalhadamente o problema ou serviço solicitado"
+                  placeholder={t('requestDetailsPlaceholder')}
                   rows="4"
                 />
               </div>
 
               <div className="form-group">
-                <label htmlFor="continuarTrabalho">É possível continuar o trabalho? *</label>
+                <label htmlFor="continuarTrabalho">{t('canContinueWork')}</label>
                 <select
                   id="continuarTrabalho"
                   name="continuarTrabalho"
@@ -1308,7 +1306,7 @@ function MobileDashboard() {
                   onChange={handleFormChange}
                   required
                 >
-                  <option value="">Selecione uma opção</option>
+                  <option value="">{t('selectOption')}</option>
                   {(wudsrvOptions.udfchar03 || []).map((opt, idx) => (
                     <option key={`ct-${idx}`} value={opt.code}>{`${opt.code} - ${opt.text}`}</option>
                   ))}
@@ -1316,7 +1314,7 @@ function MobileDashboard() {
               </div>
 
               <div className="form-group">
-                <label htmlFor="impacto">Qual é o impacto para a instituição? *</label>
+                <label htmlFor="impacto">{t('impactLabel')}</label>
                 <div className="department-input-container">
                   <div className="department-input-wrapper">
                     <input
@@ -1325,17 +1323,17 @@ function MobileDashboard() {
                       type="text"
                       readOnly
                       required
-                      placeholder="Selecionar impacto..."
+                      placeholder={t('selectImpact')}
                       value={novaSolicitacaoForm.impacto || ''}
                       onClick={openImpactModal}
                     />
-                    <button type="button" className="department-select-btn" onClick={openImpactModal} title="Selecionar Impacto" />
+                    <button type="button" className="department-select-btn" onClick={openImpactModal} title={t('selectImpact')} />
                   </div>
                 </div>
               </div>
 
               <div className="form-group">
-                <label htmlFor="categoria">O serviço solicitado se encaixa em qual categoria? *</label>
+                <label htmlFor="categoria">{t('categoryLabel')}</label>
                 <select
                   id="categoria"
                   name="categoria"
@@ -1343,7 +1341,7 @@ function MobileDashboard() {
                   onChange={handleFormChange}
                   required
                 >
-                  <option value="">Selecione uma categoria</option>
+                  <option value="">{t('selectCategory')}</option>
                   {(wudsrvOptions.udfchar10 || []).map((opt, idx) => (
                     <option key={`cat-${idx}`} value={opt.code}>{`${opt.code} - ${opt.text}`}</option>
                   ))}
@@ -1352,10 +1350,10 @@ function MobileDashboard() {
 
               <div className="form-actions">
                 <button type="button" className="btn-secondary" onClick={closeNovaSolicitacao}>
-                  Cancelar
+                  {t('cancel')}
                 </button>
                 <button type="submit" className="btn-primary" disabled={formLoading}>
-                  {formLoading ? 'Enviando...' : 'Enviar Solicitação'}
+                  {formLoading ? t('sending') : t('submit')}
                 </button>
               </div>
             </form>
@@ -1368,7 +1366,7 @@ function MobileDashboard() {
           <div className="equipment-modal-overlay">
             <div className="equipment-modal-content">
               <div className="equipment-modal-header">
-                <h2>Selecionar Equipamento</h2>
+                <h2>{t('selectEquipmentModalTitle')}</h2>
                 <button 
                   type="button" 
                   className="close-modal-btn"
@@ -1383,7 +1381,7 @@ function MobileDashboard() {
                 <input
                   type="text"
                   className="equipment-search-input"
-                  placeholder="Buscar equipamento..."
+                  placeholder={t('searchEquipmentPlaceholder')}
                   value={equipmentSearchTerm}
                   onChange={(e) => setEquipmentSearchTerm(e.target.value)}
                 />
@@ -1391,9 +1389,9 @@ function MobileDashboard() {
                   type="button"
                   className="camera-btn"
                   onClick={showCamera ? stopCamera : startCamera}
-                  title={showCamera ? "Parar câmera" : "Escanear QR Code"}
+                  title={showCamera ? t('stopCamera') : 'QR'}
                 >
-                  {showCamera ? "📷" : "📷"}
+                  {showCamera ? '📷' : '📷'}
                 </button>
                 {selectedEquipmentForFilter && (
                   <button
@@ -1404,14 +1402,14 @@ function MobileDashboard() {
                       setEquipmentSearchTerm('');
                     }}
                   >
-                    Ver Todos
+                    {t('seeAll')}
                   </button>
                 )}
               </div>
               
               <div className="equipment-modal-body">
                 {equipmentsLoading ? (
-                  <div className="loading-message">Carregando equipamentos...</div>
+                  <div className="loading-message">{t('loadingEquipments')}</div>
                 ) : (
                   <div className="equipment-groups">
                     {Object.keys(groupedEquipments).map(parentKey => {
@@ -1470,7 +1468,7 @@ function MobileDashboard() {
           <div className="department-modal-overlay">
             <div className="department-modal-content">
               <div className="department-modal-header">
-                <h2>Selecionar Departamento</h2>
+                <h2>{t('selectDepartmentModalTitle')}</h2>
                 <button 
                   type="button" 
                   className="close-modal-btn"
@@ -1485,7 +1483,7 @@ function MobileDashboard() {
                 <input
                   type="text"
                   className="department-search-input"
-                  placeholder="Buscar departamento..."
+                  placeholder={t('searchDepartmentPlaceholder')}
                   value={departmentSearchTerm}
                   onChange={(e) => setDepartmentSearchTerm(e.target.value)}
                 />
@@ -1493,7 +1491,7 @@ function MobileDashboard() {
               
               <div className="department-modal-body">
                 {departmentsLoading ? (
-                  <div className="loading-message">Carregando departamentos...</div>
+                  <div className="loading-message">{t('loadingDepartments')}</div>
                 ) : (
                   <div className="department-list">
                     {departments
@@ -1524,10 +1522,8 @@ function MobileDashboard() {
                           onClick={() => selectDepartmentFromModal(department)}
                         >
                           <div className="department-main-info">
-                            <div className="department-code">{department.department_code}</div>
-                            {department.department_desc && (
-                              <div className="department-description">{department.department_desc}</div>
-                            )}
+                            <span className="department-code">{department.department_code}</span>
+                            <span className="department-description">{department.department_desc}</span>
                           </div>
                         </div>
                       ))}
@@ -1538,54 +1534,41 @@ function MobileDashboard() {
           </div>
         )}
 
-        {/* Modal de Seleção de Impacto (mesmo design do de Departamento) */}
+        {/* Impact modal */}
         {showImpactModal && (
-          <div className="department-modal-overlay">
-            <div className="department-modal-content">
+          <div className="department-modal-overlay" onClick={closeImpactModal}>
+            <div className="department-modal-content" onClick={(e)=>e.stopPropagation()}>
               <div className="department-modal-header">
-                <h2>Selecionar Impacto</h2>
-                <button type="button" className="close-modal-btn" onClick={closeImpactModal}>✕</button>
-              </div>
-              <div className="department-search-container">
-                <input
-                  type="text"
-                  className="department-search-input"
-                  placeholder="Buscar impacto..."
-                  value={impactSearchTerm}
-                  onChange={(e) => setImpactSearchTerm(e.target.value)}
-                />
+                <h2>{t('impactLabel')}</h2>
+                <button 
+                  type="button" 
+                  className="close-modal-btn"
+                  onClick={closeImpactModal}
+                >
+                  ✕
+                </button>
               </div>
               <div className="department-modal-body">
                 <div className="department-list">
-                  {(wudsrvOptions.udfchar04 || [])
-                    .filter(opt => {
-                      if (!impactSearchTerm) return true;
-                      const term = normalizeText(impactSearchTerm);
-                      const code = normalizeText(opt.code || '');
-                      const text = normalizeText(opt.text || '');
-                      const label = normalizeText(`${opt.code} - ${opt.text}`);
-                      return code.includes(term) || text.includes(term) || label.includes(term);
-                    })
-                    .map((opt, idx) => (
-                      <div key={`impact-${idx}`} className="department-item" onClick={() => selectImpactFromModal(opt)}>
-                        <div className="department-main-info">
-                          <div className="department-code">{opt.code}</div>
-                          {opt.text && (
-                            <div className="department-description">{opt.text}</div>
-                          )}
-                        </div>
+                  {(wudsrvOptions.udfchar04 || []).map((opt, idx) => (
+                    <div key={`imp-${idx}`} className="department-item" onClick={() => selectImpactFromModal(opt)}>
+                      <div className="department-main-info">
+                        <span className="department-code">{opt.code}</span>
+                        <span className="department-description">{opt.text}</span>
                       </div>
-                    ))}
+                    </div>
+                  ))}
                 </div>
               </div>
             </div>
           </div>
         )}
-        {/* Overlay de Câmera (React) */}
+
+        {/* Camera overlay (React) */}
         {showCamera && (
-          <div id="camera-overlay" style={{position:'fixed', inset:0, background:'#000', zIndex:10000}}>
-            <div id="camera-overlay-header" style={{position:'absolute', top:0, left:0, right:0, height:60, background:'rgba(0,0,0,0.9)', display:'flex', alignItems:'center', justifyContent:'space-between', padding:'0 16px', zIndex:10001}}>
-              <div style={{color:'#fff', fontSize:16, fontWeight:600}}>Escanear QRCode</div>
+          <div id="camera-overlay">
+            <div id="camera-overlay-header">
+              <div style={{color:'#fff', fontSize:16, fontWeight:600}}>{t('scanQrTitle')}</div>
               <button type="button" onClick={stopCamera} style={{background:'rgba(239,68,68,0.9)', border:'none', borderRadius:'50%', color:'#fff', width:36, height:36, fontSize:16, display:'flex', alignItems:'center', justifyContent:'center'}}>✕</button>
             </div>
             <div id="qr-reader-react" style={{position:'absolute', inset:0}} />
