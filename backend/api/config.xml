@@ -22,6 +22,7 @@
             <wusrvr>/api/get-wusrvr-data</wusrvr>
             <register>/api/register-user</register>
             <wustrc>/api/get-equipments</wustrc>
+            <wudept>/api/get-departments</wudept>
         </endpoints>
     </api>
 </config> 

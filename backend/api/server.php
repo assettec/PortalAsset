@@ -62,6 +62,29 @@ if ($method === 'GET' && preg_match('#/api/get-equipments$#', $uri)) {
     exit;
 }
 
+if ($method === 'GET' && preg_match('#/api/get-departments$#', $uri)) {
+    // Headers para evitar cache
+    header('Cache-Control: no-cache, no-store, must-revalidate');
+    header('Pragma: no-cache');
+    header('Expires: 0');
+    
+    require_once __DIR__ . '/wudeptDataFetcher.php';
+    $result = fetchWudeptData();
+    echo json_encode($result);
+    exit;
+}
+
+if ($method === 'GET' && preg_match('#/api/get-wudsrv-options$#', $uri)) {
+    header('Cache-Control: no-cache, no-store, must-revalidate');
+    header('Pragma: no-cache');
+    header('Expires: 0');
+
+    require_once __DIR__ . '/wudsrvDataFetcher.php';
+    $result = fetchWudsrvData();
+    echo json_encode($result);
+    exit;
+}
+
 if ($method === 'POST' && preg_match('#/api/submit-service-request$#', $uri)) {
     require_once __DIR__ . '/submitServiceRequest.php';
     $input = json_decode(file_get_contents('php://input'), true) ?? [];

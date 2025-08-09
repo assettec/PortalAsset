@@ -9,6 +9,8 @@ RewriteRule ^api/check-email$ backend/api/server.php [QSA,L]
 RewriteRule ^api/register-user$ backend/api/server.php [QSA,L]
 RewriteRule ^api/get-wusrvr-data$ backend/api/server.php [QSA,L]
 RewriteRule ^api/get-equipments$ backend/api/server.php [QSA,L]
+RewriteRule ^api/get-departments$ backend/api/server.php [QSA,L]
+RewriteRule ^api/get-wudsrv-options$ backend/api/server.php [QSA,L]
 RewriteRule ^api/submit-service-request$ backend/api/server.php [QSA,L]
 
 # Para o React Router - redirecionar tudo que não é arquivo para index.html

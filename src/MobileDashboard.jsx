@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Html5Qrcode, Html5QrcodeScanType } from 'html5-qrcode';
 import './MobileDashboard.css';
 
@@ -29,7 +29,34 @@ function MobileDashboard() {
   const [equipmentSearchTerm, setEquipmentSearchTerm] = useState('');
   const [selectedEquipmentForFilter, setSelectedEquipmentForFilter] = useState(null);
   const [showCamera, setShowCamera] = useState(false);
-  const [scanner, setScanner] = useState(null);
+  const scannerRef = useRef(null);
+  const [departments, setDepartments] = useState([]);
+  const [departmentsLoading, setDepartmentsLoading] = useState(false);
+  const [filteredDepartments, setFilteredDepartments] = useState([]);
+  const [showDepartmentDropdown, setShowDepartmentDropdown] = useState(false);
+  const [showDepartmentModal, setShowDepartmentModal] = useState(false);
+  const [departmentSearchTerm, setDepartmentSearchTerm] = useState('');
+  const [wudsrvOptions, setWudsrvOptions] = useState({});
+  // Impacto (WUDSRV - udfchar04)
+  const [showImpactModal, setShowImpactModal] = useState(false);
+  const [impactSearchTerm, setImpactSearchTerm] = useState('');
+
+  const openImpactModal = () => {
+    setImpactSearchTerm('');
+    setShowImpactModal(true);
+  };
+  const closeImpactModal = () => {
+    setShowImpactModal(false);
+    setImpactSearchTerm('');
+  };
+  const selectImpactFromModal = (option) => {
+    const label = `${option.code} - ${option.text}`;
+    setNovaSolicitacaoForm(prev => ({ ...prev, impacto: label }));
+    setShowImpactModal(false);
+  };
+
+  // Flag para ignorar fechamento do modal de equipamento logo após fechar a câmera (evita ghost click)
+  const ignoreNextEquipmentModalCloseRef = useRef(false);
 
   // Helpers: normalização e label combinado (código - descrição (org))
   const normalizeText = (value) => {
@@ -50,6 +77,19 @@ function MobileDashboard() {
     const desc = equipment.description || '';
     const org = equipment.child_org || 'CNPEM';
     return `${code}-${desc}(${org})`;
+  };
+
+  const buildDepartmentLabel = (department) => {
+    const code = department.department_code || '';
+    const desc = department.department_desc || '';
+    return `${code}-${desc}`;
+  };
+
+  const extractCodeFromLabel = (label) => {
+    if (!label) return '';
+    const str = String(label);
+    const idx = str.indexOf(' - ');
+    return idx > -1 ? str.slice(0, idx) : str;
   };
 
   useEffect(() => {
@@ -83,10 +123,31 @@ function MobileDashboard() {
       if (equipments.length === 0 && !equipmentsLoading) {
         fetchEquipments().catch(err => console.warn('Pré-carga de equipamentos falhou:', err));
       }
+
+      // Pré-carregar departamentos em background para experiência instantânea
+      if (departments.length === 0 && !departmentsLoading) {
+        fetchDepartments().catch(err => console.warn('Pré-carga de departamentos falhou:', err));
+      }
     } else {
       setError('E-mail do usuário não encontrado');
       setLoading(false);
     }
+  }, []);
+
+  useEffect(() => {
+    // Carregar WUDSRV em segundo plano
+    const loadWudsrv = async () => {
+      try {
+        const res = await fetch('/api/get-wudsrv-options', { cache: 'no-store' });
+        const data = await res.json();
+        if (data && data.success) {
+          setWudsrvOptions(data.lists || {});
+        }
+      } catch (e) {
+        console.warn('Falha ao carregar WUDSRV:', e);
+      }
+    };
+    loadWudsrv();
   }, []);
 
   // RESTAURA scroll quando componente é desmontado
@@ -275,42 +336,90 @@ function MobileDashboard() {
         setEquipments([]);
       }
     } catch (err) {
-      console.error('Erro ao buscar equipamentos:', err);
+      console.error('Erro na busca de equipamentos:', err);
       setEquipments([]);
     } finally {
       setEquipmentsLoading(false);
     }
   };
 
-  const handleEquipmentChange = (e) => {
-    const value = e.target.value;
-    setNovaSolicitacaoForm({ ...novaSolicitacaoForm, equipamento: value });
-    
-    // Filtrar equipamentos baseado no input (normalizado, parcial, combinado)
-    if (value.length > 0) {
-      const term = normalizeText(value);
-      const filtered = equipments.filter(eq => {
-        const code = normalizeText(eq.equipment_no);
-        const desc = normalizeText(eq.description);
-        const combined = normalizeText(buildCombinedLabel(eq));
-        return (
-          code.includes(term) ||
-          desc.includes(term) ||
-          combined.includes(term)
-        );
-      }).slice(0, 10);
+  const fetchDepartments = async () => {
+    setDepartmentsLoading(true);
+    try {
+      console.log('=== BUSCANDO DEPARTAMENTOS DA WUDEPT ===');
       
+      const response = await fetch('/api/get-departments', {
+        method: 'GET',
+        headers: { 
+          'Content-Type': 'application/json',
+          'Cache-Control': 'no-cache'
+        }
+      });
+      
+      console.log('Response status departamentos:', response.status);
+      
+      if (!response.ok) {
+        throw new Error(`HTTP ${response.status}`);
+      }
+      
+      const result = await response.json();
+      console.log('Resultado busca departamentos:', result);
+      
+      if (result.success && result.departments) {
+        setDepartments(result.departments);
+        console.log(`${result.departments.length} departamentos carregados`);
+        console.log('Primeiro departamento:', result.departments[0]);
+      } else {
+        console.error('Erro ao buscar departamentos:', result.error);
+        setDepartments([]);
+      }
+    } catch (err) {
+      console.error('Erro na busca de departamentos:', err);
+      setDepartments([]);
+    } finally {
+      setDepartmentsLoading(false);
+    }
+  };
+
+  const handleEquipmentChange = (e) => {
+    const { name, value } = e.target;
+    setNovaSolicitacaoForm(prev => ({
+      ...prev,
+      [name]: value
+    }));
+    
+    // Se o campo foi limpo, resetar filtros
+    if (name === 'equipamento' && !value) {
+      setSelectedEquipmentForFilter(null);
+      setEquipmentSearchTerm('');
+    }
+    
+    // Filtrar equipamentos baseado no input
+    if (name === 'equipamento' && value) {
+      const filtered = filterEquipmentsBySearch(equipments, value);
       setFilteredEquipments(filtered);
-      setShowEquipmentDropdown(true);
-    } else {
+      setShowEquipmentDropdown(filtered.length > 0);
+    } else if (name === 'equipamento' && !value) {
       setFilteredEquipments([]);
       setShowEquipmentDropdown(false);
-      // Se usuário limpou o campo, removemos filtro anterior do modal
-      const isEmpty = value.trim().length === 0;
-      if (isEmpty) {
-        setSelectedEquipmentForFilter(null);
-        setEquipmentSearchTerm('');
-      }
+    }
+  };
+
+  const handleDepartmentChange = (e) => {
+    const { name, value } = e.target;
+    setNovaSolicitacaoForm(prev => ({
+      ...prev,
+      [name]: value
+    }));
+    
+    // Filtrar departamentos baseado no input
+    if (name === 'departamento' && value) {
+      const filtered = filterDepartmentsBySearch(departments, value);
+      setFilteredDepartments(filtered);
+      setShowDepartmentDropdown(filtered.length > 0);
+    } else if (name === 'departamento' && !value) {
+      setFilteredDepartments([]);
+      setShowDepartmentDropdown(false);
     }
   };
 
@@ -338,67 +447,68 @@ function MobileDashboard() {
       // Se não há termo de busca, retornar apenas os relacionados
       if (!searchTerm) return relatedEquipments;
       
-      // Se há termo de busca, filtrar dentro dos relacionados (normalizado)
-      const term = normalizeText(searchTerm);
+      // Se há termo de busca, filtrar apenas por STC_PARENT e STC_CHILD
+      const term = searchTerm.toLowerCase().trim();
       return relatedEquipments.filter(equipment => {
-        const code = normalizeText(equipment.equipment_no);
-        const desc = normalizeText(equipment.description);
-        const parentCode = normalizeText(equipment.parent_equipment);
-        const parentDesc = normalizeText(equipment.parent_description);
-        const combined = normalizeText(buildCombinedLabel(equipment));
-        const parentOrg = normalizeText(equipment.parent_org || equipment.child_org || 'CNPEM');
-        const parentCombined = normalizeText(`${equipment.parent_equipment || ''}-${equipment.parent_description || ''}(${equipment.parent_org || equipment.child_org || 'CNPEM'})`);
-        return (
-          code.includes(term) ||
-          desc.includes(term) ||
-          parentCode.includes(term) ||
-          parentDesc.includes(term) ||
-          combined.includes(term) ||
-          parentCombined.includes(term) ||
-          (parentOrg && parentOrg.includes(term))
-        );
+        const childCode = (equipment.equipment_no || '').toLowerCase(); // STC_CHILD
+        const parentCode = (equipment.parent_equipment || '').toLowerCase(); // STC_PARENT
+        
+        // Busca mais precisa: deve começar com o termo ou ser exato
+        return childCode.startsWith(term) || parentCode.startsWith(term) || 
+               childCode === term || parentCode === term;
       });
     }
     
-    // Se não há equipamento selecionado, usar busca normal
+    // Se não há equipamento selecionado, usar busca normal apenas por STC_PARENT e STC_CHILD
     if (!searchTerm) return equipmentsList;
     
-    const term = normalizeText(searchTerm);
-    const filtered = [];
+    const term = searchTerm.toLowerCase().trim();
     
-    equipmentsList.forEach(equipment => {
-      const code = normalizeText(equipment.equipment_no);
-      const desc = normalizeText(equipment.description);
-      const parentCode = normalizeText(equipment.parent_equipment);
-      const parentDesc = normalizeText(equipment.parent_description);
-      const combined = normalizeText(buildCombinedLabel(equipment));
-      const parentOrg = normalizeText(equipment.parent_org || equipment.child_org || 'CNPEM');
-      const parentCombined = normalizeText(`${equipment.parent_equipment || ''}-${equipment.parent_description || ''}(${equipment.parent_org || equipment.child_org || 'CNPEM'})`);
-
-      // Verificar se o equipamento atual corresponde à busca (inclui string combinada)
-      const matchesEquipment = (
-        code.includes(term) ||
-        desc.includes(term) ||
-        parentCode.includes(term) ||
-        parentDesc.includes(term) ||
-        combined.includes(term) ||
-        parentCombined.includes(term) ||
-        (parentOrg && parentOrg.includes(term))
-      );
+    // Busca otimizada: usar filter diretamente em vez de forEach + push
+    return equipmentsList.filter(equipment => {
+      const childCode = (equipment.equipment_no || '').toLowerCase(); // STC_CHILD
+      const parentCode = (equipment.parent_equipment || '').toLowerCase(); // STC_PARENT
+      
+      // Busca mais precisa: deve começar com o termo ou ser exato
+      const matchesEquipment = childCode.startsWith(term) || parentCode.startsWith(term) || 
+                              childCode === term || parentCode === term;
       
       if (matchesEquipment) {
-        filtered.push(equipment);
-        
         // Se um filho corresponde, incluir também todos os outros filhos do mesmo pai
         const relatedChildren = equipmentsList.filter(eq => 
           eq.parent_equipment === equipment.parent_equipment && 
-          !filtered.some(f => f.equipment_no === eq.equipment_no)
+          eq.equipment_no !== equipment.equipment_no
         );
-        filtered.push(...relatedChildren);
+        
+        // Retornar o equipamento atual + filhos relacionados
+        return [equipment, ...relatedChildren];
       }
+      
+      return false;
+    }).flat(); // Achatamos o array resultante
+  };
+
+  const filterDepartmentsBySearch = (departmentsList, searchTerm) => {
+    if (!searchTerm) return departmentsList;
+    const term = normalizeText(searchTerm);
+    return departmentsList.filter(department => {
+      const code = normalizeText(department.department_code || '');
+      const desc = normalizeText(department.department_desc || '');
+      const unit = normalizeText(department.unit_code || '');
+      const combined = normalizeText(buildDepartmentLabel(department));
+      
+      // Primeiro tenta encontrar por código ou descrição
+      if (code.includes(term) || desc.includes(term) || combined.includes(term)) {
+        return true;
+      }
+      
+      // Se não encontrou por código/descrição, tenta por unit_code
+      if (unit.includes(term)) {
+        return true;
+      }
+      
+      return false;
     });
-    
-    return filtered;
   };
 
   const groupEquipmentsByParent = (equipmentsList, searchTerm = '', selectedEquipment = null) => {
@@ -450,197 +560,39 @@ function MobileDashboard() {
   };
 
   const closeEquipmentModal = () => {
+    if (ignoreNextEquipmentModalCloseRef.current) {
+      // Reseta o flag e ignora esse fechamento causado por ghost click
+      ignoreNextEquipmentModalCloseRef.current = false;
+      return;
+    }
     setShowEquipmentModal(false);
-    setEquipmentSearchTerm(''); // Reset da busca
-    setShowCamera(false); // Fechar câmera se estiver aberta
-    if (scanner) {
-      scanner.clear();
+    setEquipmentSearchTerm('');
+    setSelectedEquipmentForFilter(null);
+    setShowCamera(false);
+    if (scannerRef.current) {
+      scannerRef.current.clear();
+      scannerRef.current = null;
     }
   };
 
+  const openDepartmentModal = async () => {
+    if (departments.length === 0) {
+      await fetchDepartments();
+    }
+    setShowDepartmentModal(true);
+  };
+
+  const closeDepartmentModal = () => {
+    setShowDepartmentModal(false);
+    setDepartmentSearchTerm('');
+  };
+
   const startCamera = () => {
-    // Criar um overlay de câmera em tela cheia
-    const cameraOverlay = document.createElement('div');
-    cameraOverlay.id = 'camera-overlay';
-    cameraOverlay.style.cssText = `
-      position: fixed;
-      top: 0;
-      left: 0;
-      width: 100vw;
-      height: 100vh;
-      background: #000;
-      z-index: 10000;
-    `;
-
-    const cameraContainer = document.createElement('div');
-    cameraContainer.id = 'qr-reader-fullscreen';
-    cameraContainer.style.cssText = `
-      width: 100%;
-      height: 100%;
-    `;
-
-    const closeButton = document.createElement('button');
-    closeButton.innerHTML = '✕';
-    closeButton.style.cssText = `
-      background: rgba(239, 68, 68, 0.9);
-      border: none;
-      border-radius: 50%;
-      color: white;
-      width: 36px;
-      height: 36px;
-      font-size: 16px;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      transition: all 0.2s ease;
-    `;
-
-    // Header preto com título e botão fechar
-    const header = document.createElement('div');
-    header.style.cssText = `
-      position: absolute;
-      top: 0;
-      left: 0;
-      right: 0;
-      height: 60px;
-      background: rgba(0, 0, 0, 0.9);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 0 16px;
-      z-index: 10001;
-    `;
-    const title = document.createElement('div');
-    title.textContent = 'Escanear QRCode';
-    title.style.cssText = `
-      color: #fff;
-      font-size: 16px;
-      font-weight: 600;
-      letter-spacing: 0.3px;
-    `;
-    header.appendChild(title);
-    header.appendChild(closeButton);
-
-    cameraOverlay.appendChild(header);
-    cameraOverlay.appendChild(cameraContainer);
-    
-    // Fechar câmera
-    const closeCamera = () => {
-      if (scanner) {
-        scanner.clear();
-      }
-      const overlay = document.getElementById('camera-overlay');
-      if (overlay) {
-        document.body.removeChild(overlay);
-      }
-      setShowCamera(false);
-      setScanner(null);
-    };
-
-    closeButton.onclick = closeCamera;
-
-    // Primeiro solicita permissão para câmera via getUserMedia para garantir prompt nativo
-    navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' } } })
-      .then(stream => {
-        // Captura o deviceId concedido pelo usuário (mais confiável em Android/iOS)
-        let deviceIdFromPermission = null;
-        try {
-          const videoTrack = stream.getVideoTracks()[0];
-          deviceIdFromPermission = videoTrack?.getSettings()?.deviceId || null;
-        } catch {}
-        // Interrompe imediatamente o stream de teste; foi apenas para garantir o prompt do navegador
-        stream.getTracks().forEach(track => track.stop());
-
-        // Inicializar leitor Html5Qrcode em tela cheia (sem UI extra)
-        // Somente agora insere o overlay para evitar tela preta antes do prompt
-        document.body.appendChild(cameraOverlay);
-        (async () => {
-          try {
-            const html5Qrcode = new Html5Qrcode("qr-reader-fullscreen");
-
-            // Usa o deviceId concedido; se não houver, tenta detectar lista e escolher traseira
-            let deviceIdToUse = deviceIdFromPermission;
-            if (!deviceIdToUse) {
-              try {
-                const cameras = await Html5Qrcode.getCameras();
-                if (!cameras || cameras.length === 0) {
-                  throw new Error('Nenhuma câmera encontrada');
-                }
-                const backCamera = cameras.find(c => /back|trás|rear|environment/i.test(c.label)) || cameras[cameras.length - 1];
-                deviceIdToUse = backCamera.id;
-              } catch (camErr) {
-                console.warn('Falha ao listar câmeras, tentando por facingMode:', camErr);
-              }
-            }
-
-            if (deviceIdToUse) {
-              await html5Qrcode.start(
-                deviceIdToUse,
-                { fps: 10, qrbox: { width: 300, height: 300 }, aspectRatio: 1.0 },
-                decodedText => {
-                  console.log('QR Code detectado:', decodedText);
-                  html5Qrcode.stop().then(() => {
-                    html5Qrcode.clear();
-                    closeCamera();
-                    handleQRCodeScanned(decodedText);
-                  });
-                },
-                errorMessage => {
-                  console.log('Erro no scanner:', errorMessage);
-                }
-              );
-            } else {
-              // Fallback por facingMode (pode abrir a frontal em alguns devices)
-              await html5Qrcode.start(
-                { facingMode: { ideal: "environment" } },
-                { fps: 10, qrbox: { width: 300, height: 300 }, aspectRatio: 1.0 },
-                decodedText => {
-                  console.log('QR Code detectado:', decodedText);
-                  html5Qrcode.stop().then(() => {
-                    html5Qrcode.clear();
-                    closeCamera();
-                    handleQRCodeScanned(decodedText);
-                  });
-                },
-                errorMessage => {
-                  console.log('Erro no scanner:', errorMessage);
-                }
-              );
-            }
-
-            setScanner(html5Qrcode);
-            setShowCamera(true);
-          } catch (error) {
-            console.error('Erro ao iniciar Html5Qrcode:', error?.name, error?.message, error);
-            let msg = 'Erro ao acessar a câmera. Verifique as permissões.';
-            if (error?.name === 'NotAllowedError') msg = 'Permissão negada para câmera. Ative a permissão nas configurações do navegador.';
-            if (error?.name === 'NotFoundError') msg = 'Nenhuma câmera foi encontrada no dispositivo.';
-            if (error?.name === 'NotReadableError') msg = 'A câmera está em uso por outro aplicativo. Feche-o e tente novamente.';
-            if (error?.name === 'OverconstrainedError') msg = 'A câmera selecionada não suporta essas configurações. Tentando outro modo.';
-            alert(msg);
-            closeCamera();
-          }
-        })();
-      })
-      .catch(err => {
-        console.error('Permissão de câmera negada ou indisponível:', err);
-        alert('Permissão de câmera negada. Ative as permissões para usar o leitor de QR Code.');
-        closeCamera();
-      });
+    setShowCamera(true);
   };
 
   const stopCamera = () => {
     setShowCamera(false);
-    if (scanner) {
-      scanner.clear();
-      setScanner(null);
-    }
-    // Remover overlay se existir
-    const overlay = document.getElementById('camera-overlay');
-    if (overlay) {
-      document.body.removeChild(overlay);
-    }
   };
 
   const handleQRCodeScanned = (qrCodeText) => {
@@ -721,10 +673,34 @@ function MobileDashboard() {
   };
 
   const selectEquipmentFromModal = (equipment) => {
-    const equipmentText = buildCombinedLabel(equipment);
-    setNovaSolicitacaoForm({ ...novaSolicitacaoForm, equipamento: equipmentText });
-    setSelectedEquipmentForFilter(equipment); // Salvar para futuras aberturas do modal
+    const combinedLabel = buildCombinedLabel(equipment);
+    setNovaSolicitacaoForm(prev => ({
+      ...prev,
+      equipamento: combinedLabel
+    }));
     setShowEquipmentModal(false);
+    setEquipmentSearchTerm('');
+    setSelectedEquipmentForFilter(equipment);
+  };
+
+  const selectDepartment = (department) => {
+    const combinedLabel = buildDepartmentLabel(department);
+    setNovaSolicitacaoForm(prev => ({
+      ...prev,
+      departamento: combinedLabel
+    }));
+    setShowDepartmentDropdown(false);
+    setFilteredDepartments([]);
+  };
+
+  const selectDepartmentFromModal = (department) => {
+    const combinedLabel = buildDepartmentLabel(department);
+    setNovaSolicitacaoForm(prev => ({
+      ...prev,
+      departamento: combinedLabel
+    }));
+    setShowDepartmentModal(false);
+    setDepartmentSearchTerm('');
   };
 
   const handleLogout = () => {
@@ -797,11 +773,62 @@ function MobileDashboard() {
   // Limpar scanner quando componente for desmontado
   useEffect(() => {
     return () => {
-      if (scanner) {
-        scanner.clear();
+      if (scannerRef.current) {
+        scannerRef.current.clear();
       }
     };
-  }, [scanner]);
+  }, [scannerRef.current]);
+
+  useEffect(() => {
+    if (!showCamera) return;
+
+    let isStopped = false;
+    let html5QrcodeInstance = null;
+
+    const init = async () => {
+      try {
+        // Tenta obter deviceId via permissão prévia
+        let deviceId = null;
+        try {
+          const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' } } });
+          const track = stream.getVideoTracks()[0];
+          deviceId = track?.getSettings()?.deviceId || null;
+          stream.getTracks().forEach(t => t.stop());
+        } catch {}
+
+        html5QrcodeInstance = new Html5Qrcode('qr-reader-react');
+        const config = { fps: 10, qrbox: { width: 300, height: 300 }, aspectRatio: 1.0 };
+
+        const onSuccess = (decodedText) => {
+          if (isStopped) return;
+          isStopped = true;
+          html5QrcodeInstance.stop().then(() => html5QrcodeInstance.clear()).finally(() => {
+            setShowCamera(false);
+            handleQRCodeScanned(decodedText);
+          });
+        };
+
+        if (deviceId) {
+          await html5QrcodeInstance.start(deviceId, config, onSuccess);
+        } else {
+          await html5QrcodeInstance.start({ facingMode: { ideal: 'environment' } }, config, onSuccess);
+        }
+      } catch (e) {
+        console.error('Erro ao iniciar câmera (React overlay):', e);
+        alert('Não foi possível iniciar a câmera. Verifique as permissões.');
+        setShowCamera(false);
+      }
+    };
+
+    init();
+
+    return () => {
+      isStopped = true;
+      if (html5QrcodeInstance) {
+        try { html5QrcodeInstance.stop().then(() => html5QrcodeInstance.clear()); } catch {}
+      }
+    };
+  }, [showCamera]);
 
   const closeNovaSolicitacao = () => {
     setShowNovaSolicitacao(false);
@@ -844,9 +871,9 @@ function MobileDashboard() {
         equipamento: novaSolicitacaoForm.equipamento,
         departamento: novaSolicitacaoForm.departamento,
         detalhes: novaSolicitacaoForm.detalhes,
-        continuarTrabalho: novaSolicitacaoForm.continuarTrabalho,
-        impacto: novaSolicitacaoForm.impacto,
-        categoria: novaSolicitacaoForm.categoria,
+        continuarTrabalho: extractCodeFromLabel(novaSolicitacaoForm.continuarTrabalho),
+        impacto: extractCodeFromLabel(novaSolicitacaoForm.impacto),
+        categoria: extractCodeFromLabel(novaSolicitacaoForm.categoria),
         userEmail: userEmail || localStorage.getItem('userEmail') || ''
       };
 
@@ -997,14 +1024,14 @@ function MobileDashboard() {
                   <button className="clear-filter-btn" onClick={clearFilter}>
                     Limpar Filtro
                   </button>
-                </div>
+              </div>
               )}
-            </div>
+              </div>
             <div className="solicitacoes-list">
               {loading ? (
                 <div className="loading-solicitacoes">
                   <div className="loading-dots">Carregando solicitações...</div>
-                </div>
+              </div>
               ) : getFilteredData().length > 0 ? (
                 getFilteredData().map((item, index) => (
                   <div 
@@ -1061,7 +1088,7 @@ function MobileDashboard() {
             <div className={`modal-header ${getStatusClass(selectedCard['Status Solicitacao'])}`}>
               <h3>Solicitação #{selectedCard['Numero Solicitacao']}</h3>
               <button className="close-btn" onClick={closeCardDetail}>&times;</button>
-            </div>
+              </div>
             <div className="modal-body">
               <div className={`modal-field status-field ${getStatusClass(selectedCard['Status Solicitacao'])}`}>
                 <label>Status:</label>
@@ -1107,7 +1134,7 @@ function MobileDashboard() {
             <div className="nova-solicitacao-header">
               <h2>Nova Solicitação de Serviço</h2>
               <button className="close-btn" onClick={closeNovaSolicitacao}>&times;</button>
-            </div>
+              </div>
             
             <form onSubmit={handleSubmitNovaSolicitacao} className="nova-solicitacao-form">
               <div className="form-group">
@@ -1139,7 +1166,7 @@ function MobileDashboard() {
                       disabled={equipmentsLoading}
                       aria-label="Selecionar equipamento"
                     ></button>
-                  </div>
+              </div>
 
                   {showEquipmentDropdown && filteredEquipments.length > 0 && (
                     <div className="equipment-dropdown">
@@ -1156,24 +1183,61 @@ function MobileDashboard() {
                           {equipment.location && (
                             <div className="equipment-location">Local: {equipment.location}</div>
                           )}
+              </div>
+                      ))}
+              </div>
+                  )}
+              </div>
+            </div>
+
+              <div className="form-group">
+                <label htmlFor="departamento">Departamento Solicitante *</label>
+                <div className="department-input-container">
+                  <div className="department-input-wrapper">
+                    <input
+                      type="text"
+                      id="departamento"
+                      name="departamento"
+                      value={novaSolicitacaoForm.departamento}
+                      onChange={handleDepartmentChange}
+                      onFocus={() => {
+                        if (filteredDepartments.length > 0) {
+                          setShowDepartmentDropdown(true);
+                        }
+                      }}
+                      onBlur={() => {
+                        // Delay para permitir clique no dropdown
+                        setTimeout(() => setShowDepartmentDropdown(false), 200);
+                      }}
+                      required
+                      placeholder="Digite ou clique para selecionar"
+                    />
+                    <button
+                      type="button"
+                      className="department-select-btn"
+                      onClick={openDepartmentModal}
+                      disabled={departmentsLoading}
+                      aria-label="Selecionar departamento"
+                    ></button>
+          </div>
+
+                  {showDepartmentDropdown && filteredDepartments.length > 0 && (
+                    <div className="department-dropdown">
+                      {filteredDepartments.map((department, index) => (
+                        <div
+                          key={index}
+                          className="department-option"
+                          onClick={() => selectDepartment(department)}
+                        >
+                          <div className="department-code">{department.department_code}</div>
+                          {department.department_desc && (
+                            <div className="department-description">{department.department_desc}</div>
+                          )}
                         </div>
                       ))}
                     </div>
                   )}
                 </div>
-              </div>
-
-              <div className="form-group">
-                <label htmlFor="departamento">Departamento Solicitante *</label>
-                <input
-                  type="text"
-                  id="departamento"
-                  name="departamento"
-                  value={novaSolicitacaoForm.departamento}
-                  onChange={handleFormChange}
-                  required
-                  placeholder="Digite o departamento"
-                />
               </div>
 
               <div className="form-group">
@@ -1199,27 +1263,29 @@ function MobileDashboard() {
                   required
                 >
                   <option value="">Selecione uma opção</option>
-                  <option value="sim">Sim</option>
-                  <option value="nao">Não</option>
-                  <option value="parcial">Parcialmente</option>
+                  {(wudsrvOptions.udfchar03 || []).map((opt, idx) => (
+                    <option key={`ct-${idx}`} value={opt.code}>{`${opt.code} - ${opt.text}`}</option>
+                  ))}
                 </select>
               </div>
 
               <div className="form-group">
                 <label htmlFor="impacto">Qual é o impacto para a instituição? *</label>
-                <select
-                  id="impacto"
-                  name="impacto"
-                  value={novaSolicitacaoForm.impacto}
-                  onChange={handleFormChange}
-                  required
-                >
-                  <option value="">Selecione uma opção</option>
-                  <option value="baixo">Baixo</option>
-                  <option value="medio">Médio</option>
-                  <option value="alto">Alto</option>
-                  <option value="critico">Crítico</option>
-                </select>
+                <div className="department-input-container">
+                  <div className="department-input-wrapper">
+                    <input
+                      id="impacto"
+                      name="impacto"
+                      type="text"
+                      readOnly
+                      required
+                      placeholder="Selecionar impacto..."
+                      value={novaSolicitacaoForm.impacto || ''}
+                      onClick={openImpactModal}
+                    />
+                    <button type="button" className="department-select-btn" onClick={openImpactModal} title="Selecionar Impacto" />
+                  </div>
+                </div>
               </div>
 
               <div className="form-group">
@@ -1232,12 +1298,9 @@ function MobileDashboard() {
                   required
                 >
                   <option value="">Selecione uma categoria</option>
-                  <option value="manutencao">Manutenção Preventiva</option>
-                  <option value="corretiva">Manutenção Corretiva</option>
-                  <option value="calibracao">Calibração</option>
-                  <option value="instalacao">Instalação</option>
-                  <option value="reparo">Reparo</option>
-                  <option value="outro">Outro</option>
+                  {(wudsrvOptions.udfchar10 || []).map((opt, idx) => (
+                    <option key={`cat-${idx}`} value={opt.code}>{`${opt.code} - ${opt.text}`}</option>
+                  ))}
                 </select>
               </div>
 
@@ -1346,13 +1409,140 @@ function MobileDashboard() {
                               </div>
                             ))}
                           </div>
-                        </div>
-                      );
+    </div>
+  );
                     })}
                   </div>
                 )}
               </div>
             </div>
+          </div>
+        )}
+
+        {/* Modal de Seleção de Departamentos */}
+        {showDepartmentModal && (
+          <div className="department-modal-overlay">
+            <div className="department-modal-content">
+              <div className="department-modal-header">
+                <h2>Selecionar Departamento</h2>
+                <button 
+                  type="button" 
+                  className="close-modal-btn"
+                  onClick={closeDepartmentModal}
+                >
+                  ✕
+                </button>
+              </div>
+              
+              {/* Campo de busca */}
+              <div className="department-search-container">
+                <input
+                  type="text"
+                  className="department-search-input"
+                  placeholder="Buscar departamento..."
+                  value={departmentSearchTerm}
+                  onChange={(e) => setDepartmentSearchTerm(e.target.value)}
+                />
+              </div>
+              
+              <div className="department-modal-body">
+                {departmentsLoading ? (
+                  <div className="loading-message">Carregando departamentos...</div>
+                ) : (
+                  <div className="department-list">
+                    {departments
+                      .filter(department => {
+                        if (!departmentSearchTerm) return true;
+                        const term = normalizeText(departmentSearchTerm);
+                        const code = normalizeText(department.department_code || '');
+                        const desc = normalizeText(department.department_desc || '');
+                        const unit = normalizeText(department.unit_code || '');
+                        const combined = normalizeText(buildDepartmentLabel(department));
+                        
+                        // Primeiro tenta encontrar por código ou descrição
+                        if (code.includes(term) || desc.includes(term) || combined.includes(term)) {
+                          return true;
+                        }
+                        
+                        // Se não encontrou por código/descrição, tenta por unit_code
+                        if (unit.includes(term)) {
+                          return true;
+                        }
+                        
+                        return false;
+                      })
+                      .map((department, index) => (
+                        <div
+                          key={index}
+                          className="department-item"
+                          onClick={() => selectDepartmentFromModal(department)}
+                        >
+                          <div className="department-main-info">
+                            <div className="department-code">{department.department_code}</div>
+                            {department.department_desc && (
+                              <div className="department-description">{department.department_desc}</div>
+                            )}
+                          </div>
+                        </div>
+                      ))}
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Modal de Seleção de Impacto (mesmo design do de Departamento) */}
+        {showImpactModal && (
+          <div className="department-modal-overlay">
+            <div className="department-modal-content">
+              <div className="department-modal-header">
+                <h2>Selecionar Impacto</h2>
+                <button type="button" className="close-modal-btn" onClick={closeImpactModal}>✕</button>
+              </div>
+              <div className="department-search-container">
+                <input
+                  type="text"
+                  className="department-search-input"
+                  placeholder="Buscar impacto..."
+                  value={impactSearchTerm}
+                  onChange={(e) => setImpactSearchTerm(e.target.value)}
+                />
+              </div>
+              <div className="department-modal-body">
+                <div className="department-list">
+                  {(wudsrvOptions.udfchar04 || [])
+                    .filter(opt => {
+                      if (!impactSearchTerm) return true;
+                      const term = normalizeText(impactSearchTerm);
+                      const code = normalizeText(opt.code || '');
+                      const text = normalizeText(opt.text || '');
+                      const label = normalizeText(`${opt.code} - ${opt.text}`);
+                      return code.includes(term) || text.includes(term) || label.includes(term);
+                    })
+                    .map((opt, idx) => (
+                      <div key={`impact-${idx}`} className="department-item" onClick={() => selectImpactFromModal(opt)}>
+                        <div className="department-main-info">
+                          <div className="department-code">{opt.code}</div>
+                          {opt.text && (
+                            <div className="department-description">{opt.text}</div>
+                          )}
+                        </div>
+                      </div>
+                    ))}
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+        {/* Overlay de Câmera (React) */}
+        {showCamera && (
+          <div id="camera-overlay" style={{position:'fixed', inset:0, background:'#000', zIndex:10000}}>
+            <div id="camera-overlay-header" style={{position:'absolute', top:0, left:0, right:0, height:60, background:'rgba(0,0,0,0.9)', display:'flex', alignItems:'center', justifyContent:'space-between', padding:'0 16px', zIndex:10001}}>
+              <div style={{color:'#fff', fontSize:16, fontWeight:600}}>Escanear QRCode</div>
+              <button type="button" onClick={stopCamera} style={{background:'rgba(239,68,68,0.9)', border:'none', borderRadius:'50%', color:'#fff', width:36, height:36, fontSize:16, display:'flex', alignItems:'center', justifyContent:'center'}}>✕</button>
+            </div>
+            <div id="qr-reader-react" style={{position:'absolute', inset:0}} />
           </div>
         )}
     </div>

@@ -1,5 +1,51 @@
 /* ===== MOBILE DASHBOARD - EXPERIÊNCIA PREMIUM ===== */
 
+/* Câmera em tela cheia (React) */
+#camera-overlay {
+  position: fixed;
+  inset: 0;
+  background: #000;
+  z-index: 10000;
+}
+#camera-overlay #camera-overlay-header {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 60px;
+  background: rgba(0, 0, 0, 0.9);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 16px;
+  z-index: 10001;
+}
+#qr-reader-react {
+  position: absolute;
+  top: 60px; /* abaixo do header */
+  left: 0;
+  right: 0;
+  bottom: 0;
+  width: 100%;
+  height: calc(100dvh - 60px);
+  overflow: hidden;
+}
+#qr-reader-react > div {
+  width: 100% !important;
+  height: 100% !important;
+  position: relative !important;
+}
+#qr-reader-react video,
+#qr-reader-react canvas,
+#qr-reader-react img {
+  position: absolute !important;
+  top: 0;
+  left: 0;
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover !important;
+}
+
 /* Reset e configurações base */
 * {
   box-sizing: border-box;
@@ -15,6 +61,8 @@ html, body {
   background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 100%);
   min-height: 100vh;
   min-height: -webkit-fill-available;
+  margin: 0;
+  padding: 0;
 }
 
 /* PREVINE scroll no body quando modal está ativo */
@@ -58,14 +106,14 @@ body.keyboard-open {
 
 .mobile-dashboard {
   min-height: 100vh;
-  width: 100vw;
+  width: 100%;
   margin: 0;
   padding: 0;
   background: #000000;
   display: flex;
   flex-direction: column;
-  overflow: hidden;
   position: relative;
+  overflow: hidden;
 }
 
 /* QUANDO modal está ativo, dashboard NÃO deve ter scroll */
@@ -76,10 +124,14 @@ body.keyboard-open {
   height: 100%;
 }
 
+/* Removido: body.camera-open .mobile-dashboard { visibility: hidden; } para evitar tela azul ao fechar a câmera */
+
 /* ===== HEADER PREMIUM ===== */
 .mobile-header {
-  position: sticky;
+  position: fixed;
   top: 0;
+  left: 0;
+  right: 0;
   z-index: 1000;
   background: rgba(255, 255, 255, 0.1);
   backdrop-filter: blur(20px);
@@ -88,9 +140,10 @@ body.keyboard-open {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  min-height: 50px;
+  min-height: 60px;
   width: 100%;
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+  flex-shrink: 0;
 }
 
 .header-logo {
@@ -138,8 +191,10 @@ body.keyboard-open {
 
 /* ===== NAVEGAÇÃO PREMIUM ===== */
 .mobile-nav {
-  position: sticky;
-  top: 50px;
+  position: fixed;
+  top: 60px;
+  left: 0;
+  right: 0;
   z-index: 999;
   background: rgba(255, 255, 255, 0.05);
   backdrop-filter: blur(15px);
@@ -147,7 +202,7 @@ body.keyboard-open {
   padding: 0 20px;
   display: flex;
   align-items: center;
-  min-height: 60px;
+  min-height: 55px;
   width: 100%;
 }
 
@@ -163,10 +218,14 @@ body.keyboard-open {
   transition: all 0.3s ease;
   position: relative;
   text-align: center;
+  border-radius: 0;
+  outline: none;
 }
 
 .nav-tab.active {
-  color: white;
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 8px 8px 0 0;
 }
 
 .nav-tab.active::after {
@@ -183,18 +242,16 @@ body.keyboard-open {
 }
 
 .nav-tab:hover {
-  color: white;
-  background: rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.05);
+  color: rgba(255, 255, 255, 0.9);
 }
 
 /* ===== CONTEÚDO PRINCIPAL ===== */
 .mobile-content {
   flex: 1;
+  padding-top: 115px; /* 60px header + 55px nav */
   overflow-y: auto;
-  overflow-x: hidden;
-  padding: 0;
-  width: 100%;
-  position: relative;
+  -webkit-overflow-scrolling: touch;
 }
 
 /* ===== DASHBOARD TAB ===== */
@@ -436,7 +493,7 @@ body.keyboard-open {
 @keyframes modalFadeIn {
   from { 
     opacity: 0; 
-  }
+}
   to { 
     opacity: 1; 
   }
@@ -821,39 +878,53 @@ body.keyboard-open {
 /* Mobile pequeno (320px - 480px) */
 @media (max-width: 480px) {
   .mobile-header {
-    padding: 10px 16px;
-    min-height: 50px;
+    padding: 12px 16px;
+    min-height: 60px;
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 1000;
   }
   
   .header-logo {
-    height: 28px;
+    height: 32px;
   }
   
   .user-name {
-    font-size: 12px;
-    max-width: 120px;
+    font-size: 13px;
+    max-width: 130px;
   }
   
   .logout-btn {
-    padding: 6px 12px;
-    font-size: 11px;
+    padding: 8px 14px;
+    font-size: 12px;
   }
   
   .mobile-nav {
-    top: 50px;
+    top: 60px;
+    left: 0;
+    right: 0;
     padding: 0 16px;
-    min-height: 50px;
+    min-height: 55px;
+    position: fixed;
+    z-index: 999;
   }
   
   .nav-tab {
-    padding: 12px 8px;
-    font-size: 13px;
+    padding: 14px 10px;
+    font-size: 14px;
+  }
+  
+  .mobile-content {
+    padding-top: 115px; /* 60px header + 55px nav */
   }
   
   .dashboard-tab,
   .solicitacoes-tab {
-    padding: 16px;
-    min-height: calc(100vh - 100px);
+    padding: 20px 16px;
+    min-height: calc(100vh - 115px);
+    margin-top: 0;
   }
   
   .stats-grid {
@@ -1078,6 +1149,11 @@ body.keyboard-open {
   background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 100%);
 }
 
+/* Ajuste de espaçamento inferior no formulário de Nova Solicitação */
+.nova-solicitacao-form {
+  padding-bottom: 12px; /* reduz espaço inferior */
+}
+
 .nova-solicitacao-form .form-group {
   display: flex;
   flex-direction: column;
@@ -1160,6 +1236,9 @@ body.keyboard-open {
 .equipment-input-wrapper input {
   flex: 1;
   padding-right: 50px; /* Espaço para o botão */
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .equipment-select-btn {
@@ -1167,7 +1246,7 @@ body.keyboard-open {
   right: 8px;
   top: 50%;
   transform: translateY(-50%);
-  background: rgba(59, 130, 246, 0.8) !important;
+  background: #3b82f6 !important; /* azul sólido, sem transparência */
   color: white;
   border: none;
   border-radius: 6px;
@@ -1189,12 +1268,272 @@ body.keyboard-open {
 }
 
 .equipment-select-btn:hover {
-  background: rgba(59, 130, 246, 1) !important;
+  background: #1d4ed8 !important; /* azul mais escuro no hover */
 }
 
 .equipment-select-btn:disabled {
   background: rgba(59, 130, 246, 0.8) !important;
   cursor: not-allowed;
+}
+
+/* ===== CAMPO HÍBRIDO DE DEPARTAMENTO ===== */
+.department-input-container {
+  position: relative;
+  width: 100%;
+}
+
+.department-input-wrapper {
+  display: flex;
+  align-items: center;
+  position: relative;
+}
+
+.department-input-wrapper input {
+  flex: 1;
+  padding-right: 50px; /* Espaço para o botão */
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.department-select-btn {
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: #3b82f6 !important; /* azul sólido, sem transparência */
+  color: white;
+  border: none;
+  border-radius: 6px;
+  width: 36px;
+  height: 36px;
+  font-size: 16px;
+  cursor: pointer;
+  display: block;
+  z-index: 2;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='11' cy='11' r='8'/%3E%3Cline x1='21' y1='21' x2='16.65' y2='16.65'/%3E%3C/svg%3E") !important;
+  background-repeat: no-repeat !important;
+  background-position: center !important;
+  background-size: 18px 18px !important;
+  will-change: auto;
+  backface-visibility: hidden;
+  transform-style: preserve-3d;
+  opacity: 1 !important;
+  visibility: visible !important;
+}
+
+.department-select-btn:hover {
+  background: #1d4ed8 !important; /* azul mais escuro no hover */
+}
+
+.department-select-btn:disabled {
+  background: rgba(59, 130, 246, 0.8) !important;
+  cursor: not-allowed;
+}
+
+.department-dropdown {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  background: white;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+  max-height: 200px;
+  overflow-y: auto;
+  z-index: 1000;
+  margin-top: 4px;
+}
+
+.department-option {
+  padding: 12px 16px;
+  border-bottom: 1px solid #f3f4f6;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.department-option:hover {
+  background-color: #f9fafb;
+}
+
+.department-option:last-child {
+  border-bottom: none;
+}
+
+.department-code {
+  font-weight: 600;
+  color: #1f2937;
+  font-size: 14px;
+  margin-bottom: 4px;
+}
+
+.department-description {
+  color: #6b7280;
+  font-size: 13px;
+  margin-bottom: 2px;
+}
+
+.department-unit {
+  color: #9ca3af;
+  font-size: 12px;
+  font-style: italic;
+}
+
+/* ===== MODAL DE DEPARTAMENTOS ===== */
+.department-modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.8);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 2000;
+  padding: 20px;
+  backdrop-filter: blur(8px);
+  animation: fadeIn 0.3s ease;
+}
+
+.department-modal-content {
+  background: linear-gradient(135deg, #1f2937 0%, #111827 100%);
+  border-radius: 16px;
+  width: 100%;
+  max-width: 500px;
+  max-height: 80vh;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  overflow: hidden;
+  overflow-x: hidden;
+}
+
+.department-modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 20px 24px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(59, 130, 246, 0.1);
+}
+
+.department-modal-header h2 {
+  margin: 0;
+  color: #fff;
+  font-size: 20px;
+  font-weight: 600;
+}
+
+.close-modal-btn {
+  background: rgba(255, 255, 255, 0.1);
+  color: white;
+  border: none;
+  border-radius: 50%;
+  width: 32px;
+  height: 32px;
+  font-size: 16px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s ease;
+}
+
+.close-modal-btn:hover {
+  background: rgba(239, 68, 68, 0.8);
+  transform: scale(1.1);
+}
+
+.department-search-container {
+  padding: 16px 24px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+.department-search-input {
+  flex: 1;
+  padding: 12px 16px;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 8px;
+  color: white;
+  font-size: 14px;
+  outline: none;
+  transition: all 0.2s ease;
+}
+
+.department-search-input:focus {
+  border-color: #3b82f6;
+  background: rgba(255, 255, 255, 0.15);
+}
+
+.department-search-input::placeholder {
+  color: rgba(255, 255, 255, 0.5);
+}
+
+.department-modal-body {
+  flex: 1;
+  padding: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  max-height: calc(80vh - 80px);
+}
+
+.department-list {
+  padding: 0;
+}
+
+.department-item {
+  padding: 12px 24px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  cursor: pointer;
+  transition: all 0.2s ease;
+  position: relative;
+}
+
+.department-item:last-child {
+  border-bottom: none;
+}
+
+.department-item:hover {
+  background: rgba(59, 130, 246, 0.1);
+  padding-left: 24px;
+}
+
+.department-main-info {
+  color: #ffffff;
+  font-weight: 700;
+  font-size: 16px;
+  margin-bottom: 0;
+  line-height: 1.4;
+  word-wrap: break-word;
+  overflow-wrap: break-word;
+}
+
+.department-main-info .department-code {
+  color: #3b82f6;
+  font-weight: 600;
+  font-size: 14px;
+  margin-bottom: 4px;
+}
+
+.department-main-info .department-description {
+  color: #ffffff;
+  font-weight: 700;
+  font-size: 16px;
+  margin-bottom: 2px;
+}
+
+.department-main-info .department-unit {
+  color: rgba(255, 255, 255, 0.8);
+  font-weight: 600;
+  font-size: 12px;
+  font-style: italic;
 }
 
 /* Garantir que a lupa apareça imediatamente quando o modal estiver ativo */
@@ -1286,7 +1625,7 @@ body.keyboard-open {
   to {
     opacity: 1;
     transform: translateY(0);
-  }
+}
 }
 
 @keyframes fadeIn {
@@ -1663,8 +2002,37 @@ body.keyboard-open {
   display: flex;
   gap: 12px;
   margin-top: 8px;
-  padding-top: 20px;
+  padding-top: 12px; /* was 20px */
   border-top: 1px solid rgba(255, 255, 255, 0.1);
+  margin-bottom: 0 !important; /* força sem espaço abaixo */
+  padding-bottom: 0 !important; /* força sem espaço abaixo */
+}
+
+/* Minimizar o espaço inferior do formulário, respeitando apenas a safe-area quando existir */
+.nova-solicitacao-form {
+  padding-bottom: 2px; /* mínimo visual */
+}
+@supports (padding: max(0px)) {
+  .nova-solicitacao-form {
+    padding-bottom: max(2px, env(safe-area-inset-bottom, 0px));
+  }
+}
+
+@media (max-width: 480px) {
+  .form-actions {
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 0 !important;
+    padding-bottom: 0 !important;
+  }
+}
+
+@media (min-width: 481px) and (max-width: 768px) {
+  .form-actions { margin-bottom: 0 !important; }
+}
+
+@media (min-width: 769px) {
+  .form-actions { margin-bottom: 0 !important; }
 }
 
 .btn-primary,
@@ -1679,8 +2047,8 @@ body.keyboard-open {
   border: none;
   text-transform: uppercase;
   letter-spacing: 0.5px;
-}
-
+  }
+  
 .btn-primary {
   background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
   color: white;
@@ -1703,8 +2071,8 @@ body.keyboard-open {
   color: white;
   border: 1px solid rgba(255, 255, 255, 0.2);
   backdrop-filter: blur(10px);
-}
-
+  }
+  
 .btn-secondary:hover {
   background: rgba(255, 255, 255, 0.2);
   transform: translateY(-1px);
@@ -1749,6 +2117,7 @@ body.keyboard-open {
     -webkit-overflow-scrolling: touch;
     flex: 1;
     min-height: 0;
+    padding-bottom: 0 !important; /* override para remover espaço inferior */
   }
   
   .nova-solicitacao-form input,
@@ -1761,8 +2130,8 @@ body.keyboard-open {
   .form-actions {
     flex-direction: column;
     gap: 10px;
-    margin-bottom: 20px;
-    padding-bottom: 20px; /* Espaço extra para garantir visibilidade */
+    margin-bottom: 0 !important;
+    padding-bottom: 0 !important; /* sem espaço extra */
   }
   
   .btn-primary,
@@ -1808,10 +2177,11 @@ body.keyboard-open {
   
   .nova-solicitacao-form {
     padding: 24px;
+    padding-bottom: 0 !important; /* remover espaço inferior */
   }
   
   .form-actions {
-    margin-bottom: 24px;
+    margin-bottom: 0 !important;
   }
 }
 
@@ -1822,9 +2192,10 @@ body.keyboard-open {
   
   .nova-solicitacao-form {
     padding: 28px;
+    padding-bottom: 0 !important; /* remover espaço inferior */
   }
   
   .form-actions {
-    margin-bottom: 28px;
+    margin-bottom: 0 !important;
   }
 } 
