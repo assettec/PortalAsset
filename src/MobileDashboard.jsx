@@ -40,6 +40,14 @@ function MobileDashboard() {
   // Impacto (WUDSRV - udfchar04)
   const [showImpactModal, setShowImpactModal] = useState(false);
   const [impactSearchTerm, setImpactSearchTerm] = useState('');
+  const [isLight, setIsLight] = useState(false);
+  const [showDrawer, setShowDrawer] = useState(false);
+  const toggleDrawer = () => setShowDrawer(v => !v);
+  const toggleTheme = () => setIsLight(v => !v);
+
+  useEffect(() => {
+    try { document.body.classList.toggle('theme-light', isLight); } catch {}
+  }, [isLight]);
 
   const openImpactModal = () => {
     setImpactSearchTerm('');
@@ -937,9 +945,47 @@ function MobileDashboard() {
         <img src="/CNPEM-logo.png" alt="CNPEM Logo" className="header-logo" />
           <div className="user-info">
           <span className="user-name">{userEmail || 'Usuário'}</span>
-            <button onClick={handleLogout} className="logout-btn">Sair</button>
+          <button type="button" className="menu-btn" onClick={toggleDrawer} aria-label="Abrir menu" />
         </div>
       </header>
+
+      {/* Drawer lateral */}
+      <div className={`side-drawer ${showDrawer ? 'open' : ''}`} onClick={(e)=>e.stopPropagation()}>
+        <div className="drawer-header">
+          <div className="drawer-title">Menu</div>
+          <button type="button" className="drawer-close" onClick={toggleDrawer}> </button>
+        </div>
+        <div className="drawer-list">
+          <div className="drawer-profile">
+            <div className="avatar">{(userEmail || 'U').slice(0,1).toUpperCase()}</div>
+            <div className="profile-info">
+              <div className="profile-name">{userEmail || 'Usuário'}</div>
+              <div className="profile-sub">Conta CNPEM</div>
+            </div>
+          </div>
+          <div className="drawer-item" onClick={toggleTheme}>
+            <div className="drawer-left">
+              <span className={`drawer-icon ${isLight ? 'sun' : 'moon'}`} />
+              <span className="drawer-text">Modo light</span>
+            </div>
+            <span className="drawer-status">{isLight ? 'Ativo' : 'Desligado'}</span>
+          </div>
+          <div className="drawer-item">
+            <div className="drawer-left">
+              <span className="drawer-icon globe" />
+              <span className="drawer-text">Idioma</span>
+            </div>
+            <select className="drawer-select">
+              <option value="pt">Português (PT-BR)</option>
+              <option value="en">English</option>
+            </select>
+          </div>
+          <button className="drawer-item-btn drawer-logout" onClick={handleLogout}>
+            <span className="drawer-left"><span className="drawer-icon logout" /><span className="drawer-text">Sair</span></span>
+          </button>
+        </div>
+      </div>
+      {showDrawer && <div className="backdrop" onClick={toggleDrawer} />}
 
       {/* Navigation Tabs */}
       <nav className="mobile-nav">
