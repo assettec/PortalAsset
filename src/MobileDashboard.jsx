@@ -318,9 +318,10 @@ function MobileDashboard() {
   const fetchEquipments = async () => {
     setEquipmentsLoading(true);
     try {
-      console.log('=== BUSCANDO EQUIPAMENTOS DA WUSTRC ===');
+      console.log('=== BUSCANDO EQUIPAMENTOS DE AMBAS AS GRIDS ===');
       
-      const response = await fetch('/api/get-equipments', {
+      // Buscar da WUSTRC primeiro
+      const responseWustrc = await fetch('/api/get-equipments', {
         method: 'GET',
         headers: { 
           'Content-Type': 'application/json',
@@ -328,23 +329,69 @@ function MobileDashboard() {
         }
       });
       
-      console.log('Response status equipamentos:', response.status);
-      
-      if (!response.ok) {
-        throw new Error(`HTTP ${response.status}`);
+      if (!responseWustrc.ok) {
+        throw new Error(`HTTP WUSTRC ${responseWustrc.status}`);
       }
       
-      const result = await response.json();
-      console.log('Resultado busca equipamentos:', result);
+      const resultWustrc = await responseWustrc.json();
+      console.log('Resultado WUSTRC:', resultWustrc);
       
-      if (result.success && result.equipments) {
-        setEquipments(result.equipments);
-        console.log(`${result.equipments.length} equipamentos carregados`);
-        console.log('Primeiro equipamento:', result.equipments[0]);
-      } else {
-        console.error('Erro ao buscar equipamentos:', result.error);
-        setEquipments([]);
+      // Buscar da WUSCND também
+      const responseWuscnd = await fetch('/api/get-equipments?source=wuscnd', {
+        method: 'GET',
+        headers: { 
+          'Content-Type': 'application/json',
+          'Cache-Control': 'no-cache'
+        }
+      });
+      
+      if (!responseWuscnd.ok) {
+        throw new Error(`HTTP WUSCND ${responseWuscnd.status}`);
       }
+      
+      const resultWuscnd = await responseWuscnd.json();
+      console.log('Resultado WUSCND:', resultWuscnd);
+      
+      // Combinar e mesclar os resultados
+      let allEquipments = [];
+      
+      if (resultWustrc.success && Array.isArray(resultWustrc.equipments)) {
+        allEquipments = [...resultWustrc.equipments];
+        console.log(`${resultWustrc.equipments.length} equipamentos da WUSTRC`);
+      }
+      
+      if (resultWuscnd.success && Array.isArray(resultWuscnd.equipments)) {
+        console.log(`${resultWuscnd.equipments.length} equipamentos da WUSCND`);
+        
+        // Mesclar evitando duplicatas
+        const orgOf = (e) => e.child_org || e.parent_org || 'CNPEM';
+        const keyOf = (e) => `${String(e.equipment_no||'').toUpperCase()}|${String(orgOf(e)).toUpperCase()}`;
+        
+        const existingMap = new Map(allEquipments.map(e => [keyOf(e), e]));
+        
+        for (const e of resultWuscnd.equipments) {
+          const k = keyOf(e);
+          if (!existingMap.has(k)) {
+            existingMap.set(k, e);
+          } else {
+            // Mesclar dados se já existir
+            const base = existingMap.get(k);
+            for (const kk in e) {
+              if ((base[kk] === undefined || base[kk] === '' || base[kk] === null) && e[kk] !== '' && e[kk] !== null) {
+                base[kk] = e[kk];
+              }
+            }
+            existingMap.set(k, base);
+          }
+        }
+        
+        allEquipments = Array.from(existingMap.values());
+      }
+      
+      setEquipments(allEquipments);
+      console.log(`Total de equipamentos carregados: ${allEquipments.length}`);
+      console.log('Primeiro equipamento:', allEquipments[0]);
+      
     } catch (err) {
       console.error('Erro na busca de equipamentos:', err);
       setEquipments([]);
@@ -402,6 +449,9 @@ function MobileDashboard() {
     if (name === 'equipamento' && !value) {
       setSelectedEquipmentForFilter(null);
       setEquipmentSearchTerm('');
+      setFilteredEquipments([]);
+      setShowEquipmentDropdown(false);
+      return;
     }
     
     // Filtrar equipamentos baseado no input
@@ -409,9 +459,6 @@ function MobileDashboard() {
       const filtered = filterEquipmentsBySearch(equipments, value);
       setFilteredEquipments(filtered);
       setShowEquipmentDropdown(filtered.length > 0);
-    } else if (name === 'equipamento' && !value) {
-      setFilteredEquipments([]);
-      setShowEquipmentDropdown(false);
     }
   };
 
@@ -441,61 +488,52 @@ function MobileDashboard() {
   };
 
   const filterEquipmentsBySearch = (equipmentsList, searchTerm, selectedEquipment = null) => {
-    // Se há equipamento selecionado, filtrar por ele primeiro
-    if (selectedEquipment) {
-      // Determinar qual equipamento pai usar
-      const targetParent = selectedEquipment.parent_equipment || selectedEquipment.equipment_no;
+    const term = (searchTerm || '').toLowerCase().trim();
+
+    const matches = (equipment) => {
+      const childCode = (equipment.equipment_no || '').toLowerCase();
+      const parentCode = (equipment.parent_equipment || '').toLowerCase();
+      const desc = normalizeText(equipment.description || '');
       
-      // Filtrar equipamentos que pertencem ao mesmo grupo
+      // PRIORIDADE 1: Busca exata por código (mais específica)
+      if (childCode === term || parentCode === term) {
+        return true;
+      }
+      
+      // PRIORIDADE 2: Busca que começa com o código (precisa)
+      if (childCode.startsWith(term) || parentCode.startsWith(term)) {
+        return true;
+      }
+      
+      // PRIORIDADE 3: Busca por código parcial (se o termo for curto, deve ser mais preciso)
+      if (term.length <= 5 && (childCode.includes(term) || parentCode.includes(term))) {
+        return true;
+      }
+      
+      // PRIORIDADE 4: Busca por descrição (apenas se o termo for longo o suficiente)
+      if (term.length >= 3 && desc.includes(term)) {
+        return true;
+      }
+      
+      return false;
+    };
+
+    if (selectedEquipment) {
+      const targetParent = selectedEquipment.parent_equipment || selectedEquipment.equipment_no;
       const relatedEquipments = equipmentsList.filter(eq => 
         eq.parent_equipment === targetParent || 
         eq.equipment_no === targetParent ||
         (eq.parent_equipment === selectedEquipment.equipment_no) ||
         (selectedEquipment.parent_equipment && eq.parent_equipment === selectedEquipment.parent_equipment)
       );
-      
-      // Se não há termo de busca, retornar apenas os relacionados
-      if (!searchTerm) return relatedEquipments;
-      
-      // Se há termo de busca, filtrar apenas por STC_PARENT e STC_CHILD
-      const term = searchTerm.toLowerCase().trim();
-      return relatedEquipments.filter(equipment => {
-        const childCode = (equipment.equipment_no || '').toLowerCase(); // STC_CHILD
-        const parentCode = (equipment.parent_equipment || '').toLowerCase(); // STC_PARENT
-        
-        // Busca mais precisa: deve começar com o termo ou ser exato
-        return childCode.startsWith(term) || parentCode.startsWith(term) || 
-               childCode === term || parentCode === term;
-      });
+      if (!term) return relatedEquipments;
+      return relatedEquipments.filter(matches);
     }
-    
-    // Se não há equipamento selecionado, usar busca normal apenas por STC_PARENT e STC_CHILD
-    if (!searchTerm) return equipmentsList;
-    
-    const term = searchTerm.toLowerCase().trim();
-    
-    // Busca otimizada: usar filter diretamente em vez de forEach + push
-    return equipmentsList.filter(equipment => {
-      const childCode = (equipment.equipment_no || '').toLowerCase(); // STC_CHILD
-      const parentCode = (equipment.parent_equipment || '').toLowerCase(); // STC_PARENT
-      
-      // Busca mais precisa: deve começar com o termo ou ser exato
-      const matchesEquipment = childCode.startsWith(term) || parentCode.startsWith(term) || 
-                              childCode === term || parentCode === term;
-      
-      if (matchesEquipment) {
-        // Se um filho corresponde, incluir também todos os outros filhos do mesmo pai
-        const relatedChildren = equipmentsList.filter(eq => 
-          eq.parent_equipment === equipment.parent_equipment && 
-          eq.equipment_no !== equipment.equipment_no
-        );
-        
-        // Retornar o equipamento atual + filhos relacionados
-        return [equipment, ...relatedChildren];
-      }
-      
-      return false;
-    }).flat(); // Achatamos o array resultante
+
+    if (!term) return equipmentsList;
+
+    // Busca otimizada e abrangente
+    return equipmentsList.filter(matches);
   };
 
   const filterDepartmentsBySearch = (departmentsList, searchTerm) => {
@@ -675,10 +713,30 @@ function MobileDashboard() {
       selectEquipmentFromModal(foundEquipment);
       setEquipmentSearchTerm(cleanCode);
     } else {
-      console.log('Equipamento não encontrado para:', cleanCode);
-      // Se não encontrar, mostrar no campo de busca para o usuário refinar
-      setEquipmentSearchTerm(cleanCode);
-      alert(t('equipNotFound', { code: cleanCode }));
+      // Tentar buscar na WUSCND e repetir a lógica
+      fetchEquipments().then((allEquipments) => {
+        const pool = allEquipments || [];
+        const postFetchExact = pool.find(eq => normalizeText(buildCombinedLabel(eq)) === normInput) || pool.find(eq => normalizeText(eq.equipment_no) === normInput || normalizeAlnum(eq.equipment_no) === normInputAlnum);
+        if (postFetchExact) {
+          selectEquipmentFromModal(postFetchExact);
+          setEquipmentSearchTerm(buildCombinedLabel(postFetchExact));
+          return;
+        }
+        const postFound = pool.find(eq => {
+          const normCombined = normalizeText(buildCombinedLabel(eq));
+          const normDesc = normalizeText(eq.description);
+          const normCode = normalizeText(eq.equipment_no);
+          return (normCombined.includes(normInput) || normDesc.includes(normInput) || normCode.includes(normInput));
+        });
+        if (postFound) {
+          selectEquipmentFromModal(postFound);
+          setEquipmentSearchTerm(cleanCode);
+        } else {
+          console.log('Equipamento não encontrado para:', cleanCode);
+          setEquipmentSearchTerm(cleanCode);
+          alert(t('equipNotFound', { code: cleanCode }));
+        }
+      });
     }
   };
 
@@ -1231,8 +1289,8 @@ function MobileDashboard() {
                       ))}
               </div>
                   )}
-                </div>
               </div>
+            </div>
 
               <div className="form-group">
                 <label htmlFor="departamento">{t('departmentLabel')}</label>
