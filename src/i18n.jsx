@@ -10,6 +10,7 @@ const DICTS = {
   pt: {
     menu: 'Menu',
     themeLight: 'Modo light',
+    themeDark: 'Modo dark',
     statusOn: 'Ativo',
     statusOff: 'Desligado',
     language: 'Idioma',
@@ -89,6 +90,7 @@ const DICTS = {
   en: {
     menu: 'Menu',
     themeLight: 'Light mode',
+    themeDark: 'Dark mode',
     statusOn: 'On',
     statusOff: 'Off',
     language: 'Language',
@@ -168,6 +170,7 @@ const DICTS = {
   es: {
     menu: 'Menú',
     themeLight: 'Modo claro',
+    themeDark: 'Modo oscuro',
     statusOn: 'Activo',
     statusOff: 'Apagado',
     language: 'Idioma',

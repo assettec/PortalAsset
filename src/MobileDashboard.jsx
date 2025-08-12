@@ -1263,8 +1263,8 @@ function MobileDashboard() {
           </div>
           <div className="drawer-item" onClick={toggleTheme}>
             <div className="drawer-left">
-              <span className={`drawer-icon ${isLight ? 'sun' : 'moon'}`} />
-              <span className="drawer-text">{t('themeLight')}</span>
+              <span className={`drawer-icon ${isLight ? 'moon' : 'sun'}`} />
+              <span className="drawer-text">{isLight ? t('themeDark') : t('themeLight')}</span>
             </div>
             <span className="drawer-status">{isLight ? t('statusOn') : t('statusOff')}</span>
           </div>
