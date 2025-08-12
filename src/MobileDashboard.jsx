@@ -51,6 +51,87 @@ function MobileDashboard() {
     try { document.body.classList.toggle('theme-light', isLight); } catch {}
   }, [isLight]);
 
+  // Carregar equipamentos populares quando o usuário estiver disponível
+  useEffect(() => {
+    const loadPopularEquipmentsOnUserAvailable = async () => {
+      // Verificar se temos email do usuário (após login)
+      if (userEmail && userEmail.trim() !== '' && equipments.length === 0) {
+        console.log('👤 Usuário disponível, carregando equipamentos populares em background...');
+        
+        try {
+          // Carregar WUSTRC populares
+          const responseWustrc = await fetch('/api/get-equipments?popular=true', {
+            method: 'GET',
+            headers: { 
+              'Content-Type': 'application/json',
+              'Cache-Control': 'no-cache'
+            }
+          });
+          
+          if (responseWustrc.ok) {
+            const resultWustrc = await responseWustrc.json();
+            console.log('✅ Equipamentos populares WUSTRC carregados em background:', resultWustrc.equipments?.length || 0);
+            
+            // Carregar WUSCND populares
+            const responseWuscnd = await fetch('/api/get-equipments?source=wuscnd&popular=true', {
+              method: 'GET',
+              headers: { 
+                'Content-Type': 'application/json',
+                'Cache-Control': 'no-cache'
+              }
+            });
+            
+            if (responseWuscnd.ok) {
+              const resultWuscnd = await responseWuscnd.json();
+              console.log('✅ Equipamentos populares WUSCND carregados em background:', resultWuscnd.equipments?.length || 0);
+              
+              // Mesclar os resultados
+              let allPopularEquipments = [];
+              
+              if (resultWustrc.success && Array.isArray(resultWustrc.equipments)) {
+                allPopularEquipments = [...resultWustrc.equipments];
+              }
+              
+              if (resultWuscnd.success && Array.isArray(resultWuscnd.equipments)) {
+                // Mesclar evitando duplicatas
+                const orgOf = (e) => e.child_org || e.parent_org || 'CNPEM';
+                const keyOf = (e) => `${String(e.equipment_no||'').toUpperCase()}|${String(orgOf(e)).toUpperCase()}`;
+                
+                const existingMap = new Map(allPopularEquipments.map(e => [keyOf(e), e]));
+                
+                for (const e of resultWuscnd.equipments) {
+                  const k = keyOf(e);
+                  if (!existingMap.has(k)) {
+                    existingMap.set(k, e);
+                  }
+                }
+                
+                allPopularEquipments = Array.from(existingMap.values());
+              }
+              
+              setEquipments(allPopularEquipments);
+              console.log(`✅ Total de equipamentos populares carregados em background: ${allPopularEquipments.length}`);
+              
+              // Processar e agrupar (sem mostrar no modal ainda)
+              const grouped = groupEquipmentsByParent(allPopularEquipments, '', null);
+              setGroupedEquipments(grouped);
+              console.log('✅ Equipamentos populares processados e prontos para uso instantâneo!');
+              
+            } else {
+              console.warn('❌ Falha ao carregar WUSCND populares em background');
+            }
+          } else {
+            console.warn('❌ Falha ao carregar WUSTRC populares em background');
+          }
+        } catch (error) {
+          console.error('❌ Erro ao carregar equipamentos populares em background:', error);
+        }
+      }
+    };
+
+    loadPopularEquipmentsOnUserAvailable();
+  }, [userEmail, equipments.length]);
+
   const openImpactModal = () => {
     setImpactSearchTerm('');
     setShowImpactModal(true);
@@ -92,7 +173,7 @@ function MobileDashboard() {
   const buildDepartmentLabel = (department) => {
     const code = department.department_code || '';
     const desc = department.department_desc || '';
-    return `${code}-${desc}`;
+    return `${code} - ${desc}`;
   };
 
   const extractCodeFromLabel = (label) => {
@@ -127,11 +208,6 @@ function MobileDashboard() {
         // Se não temos dados salvos, buscar do servidor
         console.log('=== DADOS NÃO ENCONTRADOS NO LOCALSTORAGE - BUSCANDO DO SERVIDOR ===');
         fetchWusrvrData(email);
-      }
-
-      // Pré-carregar equipamentos em background para experiência instantânea
-      if (equipments.length === 0 && !equipmentsLoading) {
-        fetchEquipments().catch(err => console.warn('Pré-carga de equipamentos falhou:', err));
       }
 
       // Pré-carregar departamentos em background para experiência instantânea
@@ -315,13 +391,25 @@ function MobileDashboard() {
     }
   };
 
-  const fetchEquipments = async () => {
+  const fetchEquipments = async (searchTerm = '') => {
+    // Se não há termo de busca, não fazer nada
+    if (!searchTerm || searchTerm.trim().length === 0) {
+      console.log('🔍 Nenhum termo de busca fornecido - não fazendo API call');
+      return;
+    }
+    
+    // Se o termo de busca é muito curto, não fazer API call
+    if (searchTerm.trim().length < 2) {
+      console.log('🔍 Termo de busca muito curto (< 2 caracteres) - não fazendo API call');
+      return;
+    }
+    
     setEquipmentsLoading(true);
     try {
-      console.log('=== BUSCANDO EQUIPAMENTOS DE AMBAS AS GRIDS ===');
+      console.log('=== BUSCANDO EQUIPAMENTOS COM TERMO:', searchTerm, '===');
       
-      // Buscar da WUSTRC primeiro
-      const responseWustrc = await fetch('/api/get-equipments', {
+      // Buscar da WUSTRC primeiro com termo de busca
+      const responseWustrc = await fetch(`/api/get-equipments?q=${encodeURIComponent(searchTerm.trim())}`, {
         method: 'GET',
         headers: { 
           'Content-Type': 'application/json',
@@ -336,8 +424,8 @@ function MobileDashboard() {
       const resultWustrc = await responseWustrc.json();
       console.log('Resultado WUSTRC:', resultWustrc);
       
-      // Buscar da WUSCND também
-      const responseWuscnd = await fetch('/api/get-equipments?source=wuscnd', {
+      // Buscar da WUSCND também com termo de busca
+      const responseWuscnd = await fetch(`/api/get-equipments?source=wuscnd&q=${encodeURIComponent(searchTerm.trim())}`, {
         method: 'GET',
         headers: { 
           'Content-Type': 'application/json',
@@ -390,7 +478,9 @@ function MobileDashboard() {
       
       setEquipments(allEquipments);
       console.log(`Total de equipamentos carregados: ${allEquipments.length}`);
-      console.log('Primeiro equipamento:', allEquipments[0]);
+      if (allEquipments.length > 0) {
+        console.log('Primeiro equipamento:', allEquipments[0]);
+      }
       
     } catch (err) {
       console.error('Erro na busca de equipamentos:', err);
@@ -590,7 +680,40 @@ function MobileDashboard() {
     return grouped;
   };
 
+  // Monitorar mudanças no campo de busca para fazer busca automática
+  useEffect(() => {
+    if (showEquipmentModal && equipmentSearchTerm.trim().length >= 2) {
+      console.log('🔍 Termo de busca mudou para:', equipmentSearchTerm, '- fazendo busca automática...');
+      // Debounce para evitar muitas chamadas
+      const timeoutId = setTimeout(() => {
+        fetchEquipments(equipmentSearchTerm);
+      }, 300); // 300ms de delay
+      
+      return () => clearTimeout(timeoutId);
+    } else if (showEquipmentModal && equipmentSearchTerm.trim().length === 0) {
+      // Se o campo está vazio, limpar equipamentos
+      console.log('🔍 Campo de busca limpo - limpando equipamentos');
+      setEquipments([]);
+      setGroupedEquipments({});
+    }
+  }, [equipmentSearchTerm, showEquipmentModal]);
+
+  // Monitorar mudanças no estado do modal para debug
+  useEffect(() => {
+    console.log('🔍 showEquipmentModal mudou para:', showEquipmentModal);
+    if (showEquipmentModal) {
+      console.log('🎯 Modal deve estar visível agora!');
+    }
+  }, [showEquipmentModal]);
+
   const openEquipmentModal = async () => {
+    console.log('🔍 openEquipmentModal chamada!');
+    console.log('Estado atual:', { 
+      showEquipmentModal, 
+      equipmentsLength: equipments.length, 
+      equipmentsLoading: false
+    });
+    
     // Se o campo de equipamento está vazio, zerar filtros/busca do modal
     const currentValue = (novaSolicitacaoForm.equipamento || '').trim();
     if (currentValue.length === 0) {
@@ -598,13 +721,104 @@ function MobileDashboard() {
       setEquipmentSearchTerm('');
     }
 
-    if (equipments.length === 0) {
-      try { await fetchEquipments(); } catch (e) { console.warn('Falha ao carregar equipamentos', e); }
-    }
-
-    const grouped = groupEquipmentsByParent(equipments, equipmentSearchTerm, selectedEquipmentForFilter);
-    setGroupedEquipments(grouped);
+    // 1. ABRIR MODAL IMEDIATAMENTE para resposta instantânea
+    console.log('🚀 Abrindo modal imediatamente...');
     setShowEquipmentModal(true);
+    
+    // 2. Se já temos equipamentos pré-carregados, usar imediatamente
+    if (equipments.length > 0) {
+      console.log('✅ Usando equipamentos já pré-carregados:', equipments.length);
+      
+      // Processar imediatamente os equipamentos existentes
+      setEquipmentsLoading(true);
+      setTimeout(() => {
+        try {
+          const grouped = groupEquipmentsByParent(equipments, equipmentSearchTerm, selectedEquipmentForFilter);
+          setGroupedEquipments(grouped);
+          console.log('✅ Equipamentos pré-carregados processados e agrupados!');
+        } catch (error) {
+          console.error('❌ Erro ao processar equipamentos pré-carregados:', error);
+        } finally {
+          setEquipmentsLoading(false);
+        }
+      }, 0);
+      
+      return; // Sair da função - equipamentos já estão prontos!
+    }
+    
+    // 3. Se não temos equipamentos pré-carregados, carregar agora (fallback)
+    console.log('📊 Nenhum equipamento pré-carregado, carregando agora...');
+    setEquipmentsLoading(true);
+    
+    try {
+      // Carregar equipamentos populares (100 de cada grid)
+      const responseWustrc = await fetch('/api/get-equipments?popular=true', {
+        method: 'GET',
+        headers: { 
+          'Content-Type': 'application/json',
+          'Cache-Control': 'no-cache'
+        }
+      });
+      
+      if (responseWustrc.ok) {
+        const resultWustrc = await responseWustrc.json();
+        console.log('✅ Equipamentos populares WUSTRC carregados:', resultWustrc.equipments?.length || 0);
+        
+        // Carregar WUSCND também
+        const responseWuscnd = await fetch('/api/get-equipments?source=wuscnd&popular=true', {
+          method: 'GET',
+          headers: { 
+            'Content-Type': 'application/json',
+            'Cache-Control': 'no-cache'
+          }
+        });
+        
+        if (responseWuscnd.ok) {
+          const resultWuscnd = await responseWuscnd.json();
+          console.log('✅ Equipamentos populares WUSCND carregados:', resultWuscnd.equipments?.length || 0);
+          
+          // Mesclar os resultados
+          let allPopularEquipments = [];
+          
+          if (resultWustrc.success && Array.isArray(resultWustrc.equipments)) {
+            allPopularEquipments = [...resultWustrc.equipments];
+          }
+          
+          if (resultWuscnd.success && Array.isArray(resultWuscnd.equipments)) {
+            // Mesclar evitando duplicatas
+            const orgOf = (e) => e.child_org || e.parent_org || 'CNPEM';
+            const keyOf = (e) => `${String(e.equipment_no||'').toUpperCase()}|${String(orgOf(e)).toUpperCase()}`;
+            
+            const existingMap = new Map(allPopularEquipments.map(e => [keyOf(e), e]));
+            
+            for (const e of resultWuscnd.equipments) {
+              const k = keyOf(e);
+              if (!existingMap.has(k)) {
+                existingMap.set(k, e);
+              }
+            }
+            
+            allPopularEquipments = Array.from(existingMap.values());
+          }
+          
+          setEquipments(allPopularEquipments);
+          console.log(`✅ Total de equipamentos populares carregados: ${allPopularEquipments.length}`);
+          
+          // Processar e agrupar
+          const grouped = groupEquipmentsByParent(allPopularEquipments, equipmentSearchTerm, selectedEquipmentForFilter);
+          setGroupedEquipments(grouped);
+          
+        } else {
+          console.warn('❌ Falha ao carregar WUSCND populares');
+        }
+      } else {
+        console.warn('❌ Falha ao carregar WUSTRC populares');
+      }
+    } catch (error) {
+      console.error('❌ Erro ao carregar equipamentos populares:', error);
+    } finally {
+      setEquipmentsLoading(false);
+    }
   };
 
   const closeEquipmentModal = () => {
@@ -643,100 +857,106 @@ function MobileDashboard() {
     setShowCamera(false);
   };
 
-  const handleQRCodeScanned = (qrCodeText) => {
-    // Limpar espaços
-    const cleanCode = qrCodeText.trim();
-    console.log('QR Code escaneado:', cleanCode);
+  const handleQRCodeScanned = async (qrCodeText) => {
+    console.log('📱 QR Code escaneado:', qrCodeText);
     
-    const normInput = normalizeText(cleanCode);
-    const normInputAlnum = normalizeAlnum(cleanCode);
-
-    // 1) Preferir match EXATO do próprio equipamento (código-descrição-(org))
-    const exactDirect = equipments.find(eq => normalizeText(buildCombinedLabel(eq)) === normInput);
-    if (exactDirect) {
-      selectEquipmentFromModal(exactDirect);
-      setEquipmentSearchTerm(buildCombinedLabel(exactDirect));
-      return;
-    }
-
-    // 2) Preferir match EXATO do código do próprio equipamento
-    const exactCode = equipments.find(eq => {
-      const normCode = normalizeText(eq.equipment_no);
-      const normCodeAln = normalizeAlnum(eq.equipment_no);
-      return normCode === normInput || normCodeAln === normInputAlnum;
-    });
-    if (exactCode) {
-      selectEquipmentFromModal(exactCode);
-      setEquipmentSearchTerm(buildCombinedLabel(exactCode));
-      return;
-    }
-
-    // 3) Match EXATO com o texto combinado do PAI → selecionar o PAI
-    const parentExactSource = equipments.find(eq => normalizeText(`${eq.parent_equipment || ''}-${eq.parent_description || ''}(${eq.parent_org || eq.child_org || 'CNPEM'})`) === normInput);
-    if (parentExactSource) {
-      const parentEquipment = {
-        equipment_no: parentExactSource.parent_equipment,
-        description: parentExactSource.parent_description || '',
-        child_org: parentExactSource.parent_org || parentExactSource.child_org || 'CNPEM'
-      };
-      selectEquipmentFromModal(parentEquipment);
-      setEquipmentSearchTerm(cleanCode);
-      return;
-    }
-
-    // 4) Fallback: busca parcial; se bater no PAI pelo texto combinado, priorizar PAI
-    const parentPartialSource = equipments.find(eq => normalizeText(`${eq.parent_equipment || ''}-${eq.parent_description || ''}(${eq.parent_org || eq.child_org || 'CNPEM'})`).includes(normInput));
-    if (parentPartialSource) {
-      const parentEquipment = {
-        equipment_no: parentPartialSource.parent_equipment,
-        description: parentPartialSource.parent_description || '',
-        child_org: parentPartialSource.parent_org || parentPartialSource.child_org || 'CNPEM'
-      };
-      selectEquipmentFromModal(parentEquipment);
-      setEquipmentSearchTerm(cleanCode);
-      return;
-    }
-
-    // 5) Por fim, tentar parcial no próprio equipamento
-    const foundEquipment = equipments.find(eq => {
-      const normCombined = normalizeText(buildCombinedLabel(eq));
-      const normDesc = normalizeText(eq.description);
-      const normCode = normalizeText(eq.equipment_no);
-      return (
-        normCombined.includes(normInput) ||
-        normDesc.includes(normInput) ||
-        normCode.includes(normInput)
-      );
-    });
-
-    if (foundEquipment) {
-      selectEquipmentFromModal(foundEquipment);
-      setEquipmentSearchTerm(cleanCode);
-    } else {
-      // Tentar buscar na WUSCND e repetir a lógica
-      fetchEquipments().then((allEquipments) => {
-        const pool = allEquipments || [];
-        const postFetchExact = pool.find(eq => normalizeText(buildCombinedLabel(eq)) === normInput) || pool.find(eq => normalizeText(eq.equipment_no) === normInput || normalizeAlnum(eq.equipment_no) === normInputAlnum);
-        if (postFetchExact) {
-          selectEquipmentFromModal(postFetchExact);
-          setEquipmentSearchTerm(buildCombinedLabel(postFetchExact));
-          return;
-        }
-        const postFound = pool.find(eq => {
-          const normCombined = normalizeText(buildCombinedLabel(eq));
-          const normDesc = normalizeText(eq.description);
-          const normCode = normalizeText(eq.equipment_no);
-          return (normCombined.includes(normInput) || normDesc.includes(normInput) || normCode.includes(normInput));
-        });
-        if (postFound) {
-          selectEquipmentFromModal(postFound);
-          setEquipmentSearchTerm(cleanCode);
-        } else {
-          console.log('Equipamento não encontrado para:', cleanCode);
-          setEquipmentSearchTerm(cleanCode);
-          alert(t('equipNotFound', { code: cleanCode }));
+    try {
+      // Fechar a câmera primeiro
+      setShowCamera(false);
+      
+      // Mostrar loading no modal de equipamentos
+      setShowEquipmentModal(true);
+      setEquipmentsLoading(true);
+      setEquipmentSearchTerm(qrCodeText);
+      
+      // Buscar especificamente por este equipamento
+      console.log('🔍 Buscando equipamento específico:', qrCodeText);
+      
+      const response = await fetch(`/api/get-equipments?q=${encodeURIComponent(qrCodeText.trim())}`, {
+        method: 'GET',
+        headers: { 
+          'Content-Type': 'application/json',
+          'Cache-Control': 'no-cache'
         }
       });
+      
+      if (response.ok) {
+        const result = await response.json();
+        console.log('✅ Resultado da busca por QR:', result);
+        
+        if (result.success && Array.isArray(result.equipments) && result.equipments.length > 0) {
+          // Equipamento encontrado!
+          setEquipments(result.equipments);
+          
+          // Processar e agrupar
+          const grouped = groupEquipmentsByParent(result.equipments, qrCodeText, selectedEquipmentForFilter);
+          setGroupedEquipments(grouped);
+          
+          // NUNCA fechar automaticamente - sempre mostrar resultados para o usuário escolher
+          console.log('📋 Equipamentos encontrados, usuário deve escolher:', result.equipments.length);
+          
+          // Se só tem um resultado, destacar mas não selecionar automaticamente
+          if (result.equipments.length === 1) {
+            console.log('🎯 Um único resultado encontrado, destacando para o usuário');
+            // O usuário ainda precisa clicar para confirmar
+          } else {
+            console.log('📋 Múltiplos resultados encontrados, usuário deve escolher');
+          }
+        } else {
+          // Equipamento não encontrado
+          console.warn('❌ Equipamento não encontrado:', qrCodeText);
+          
+          // Tentar buscar com termo mais amplo (remover últimos caracteres)
+          const broaderSearch = qrCodeText.slice(0, -1);
+          if (broaderSearch.length >= 2) {
+            console.log('🔍 Tentando busca mais ampla:', broaderSearch);
+            
+            const responseBroader = await fetch(`/api/get-equipments?q=${encodeURIComponent(broaderSearch)}`, {
+              method: 'GET',
+              headers: { 
+                'Content-Type': 'application/json',
+                'Cache-Control': 'no-cache'
+              }
+            });
+            
+            if (responseBroader.ok) {
+              const resultBroader = await responseBroader.json();
+              if (resultBroader.success && Array.isArray(resultBroader.equipments) && resultBroader.equipments.length > 0) {
+                console.log('✅ Encontrado com busca mais ampla:', resultBroader.equipments.length);
+                setEquipments(resultBroader.equipments);
+                
+                const grouped = groupEquipmentsByParent(resultBroader.equipments, broaderSearch, selectedEquipmentForFilter);
+                setGroupedEquipments(grouped);
+                
+                // Atualizar termo de busca para mostrar o que foi encontrado
+                setEquipmentSearchTerm(broaderSearch);
+                
+                // NUNCA fechar automaticamente - usuário deve escolher
+                console.log('📋 Resultados com busca mais ampla, usuário deve escolher');
+              } else {
+                // Mesmo com busca mais ampla não encontrou
+                console.warn('❌ Não encontrado mesmo com busca mais ampla');
+                setEquipments([]);
+                setGroupedEquipments({});
+              }
+            }
+          } else {
+            // Termo muito curto para busca mais ampla
+            setEquipments([]);
+            setGroupedEquipments({});
+          }
+        }
+      } else {
+        console.error('❌ Erro na API:', response.status);
+        setEquipments([]);
+        setGroupedEquipments({});
+      }
+    } catch (error) {
+      console.error('❌ Erro ao processar QR Code:', error);
+      setEquipments([]);
+      setGroupedEquipments({});
+    } finally {
+      setEquipmentsLoading(false);
     }
   };
 
@@ -941,7 +1161,7 @@ function MobileDashboard() {
         continuarTrabalho: extractCodeFromLabel(novaSolicitacaoForm.continuarTrabalho),
         impacto: extractCodeFromLabel(novaSolicitacaoForm.impacto),
         categoria: extractCodeFromLabel(novaSolicitacaoForm.categoria),
-        userEmail: userEmail || localStorage.getItem('userEmail') || ''
+        emailUsuario: userEmail || localStorage.getItem('userEmail') || '',
       };
 
       const response = await fetch('/api/submit-service-request', {
@@ -954,7 +1174,7 @@ function MobileDashboard() {
 
       if (!response.ok || result.status !== 'success') {
         throw new Error(result.message || 'Falha no envio');
-      }
+  }
 
       alert(t('requestSentSuccess'));
       closeNovaSolicitacao();
@@ -1609,10 +1829,10 @@ function MobileDashboard() {
               <div className="department-modal-body">
                 <div className="department-list">
                   {(wudsrvOptions.udfchar04 || []).map((opt, idx) => (
-                    <div key={`imp-${idx}`} className="department-item" onClick={() => selectImpactFromModal(opt)}>
-                      <div className="department-main-info">
-                        <span className="department-code">{opt.code}</span>
-                        <span className="department-description">{opt.text}</span>
+                    <div key={`imp-${idx}`} className="impact-item" onClick={() => selectImpactFromModal(opt)}>
+                      <div className="impact-main-info">
+                        <span className="impact-code">{opt.code}</span>
+                        <span className="impact-description">{opt.text}</span>
                       </div>
                     </div>
                   ))}

@@ -4,7 +4,17 @@
 // Carregar configurações centralizadas
 require_once __DIR__ . '/config.php';
 
-function fetchWustrcData() {
+function fetchWustrcData($searchTerm = '', $popular = false) {
+    // Se não há termo de busca e não é popular, retornar vazio para performance
+    if (empty(trim($searchTerm)) && !$popular) {
+        return [
+            'success' => true,
+            'equipments' => [],
+            'total' => 0,
+            'message' => 'Nenhum termo de busca fornecido'
+        ];
+    }
+    
     try {
         // Usar a mesma URL que funciona no registro
         $soapUrl = getInforHostFromConfig();
@@ -19,12 +29,22 @@ function fetchWustrcData() {
         $credentials = getCredentials();
         $tenant = getTenant();
         
-        // Construir XML da requisição SOAP usando a mesma estrutura do WUSRVR
+        // Construir XML da requisição SOAP com filtro de busca
         $header = buildXmlRequestHeader($credentials['username'], $tenant['id'], $credentials['password'], $tenant['organization']);
+        
+        // Adicionar filtro de busca se fornecido
+        $searchFilter = '';
+        if (!empty(trim($searchTerm))) {
+            $searchFilter = " SEARCH_CRITERIA=\"$searchTerm\"";
+        }
+        
+        // Definir número de linhas baseado no tipo de busca
+        $rowsLimit = $popular ? "100" : "1000"; // Popular: 100, Busca: 1000
+        
         $xmlBody = "<Body>
             <MP0118_GetGridHeaderData_001 xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" xmlns=\"http://schemas.datastream.net/MP_functions/MP0118_GetGridHeaderData_001\">
                 <FUNCTION_REQUEST_INFO REQUEST_TYPE=\"LIST.HEAD_DATA.STORED\">
-                    <GRID GRID_NAME=\"WUSTRC\" USER_FUNCTION_NAME=\"WUSTRC\" GRID_ID=\"\" NUMBER_OF_ROWS_FIRST_RETURNED=\"1000000000\" CURSOR_POSITION=\"\" TAB_NAME=\"TAB_NAME1\" RESULT_IN_SAXORDER=\"RESU1\" TERSERESPONSE=\"TERS1\" LOCALIZE_RESULT=\"LOCA1\" CUSTOM_FIELDS_CLASS_FILTER=\"CUSTOM_FIELDS_CLASS_FILTER1\" xmlns=\"http://schemas.datastream.net/MP_functions/GridRequest\" />
+                    <GRID GRID_NAME=\"WUSTRC\" USER_FUNCTION_NAME=\"WUSTRC\" GRID_ID=\"\" NUMBER_OF_ROWS_FIRST_RETURNED=\"$rowsLimit\" CURSOR_POSITION=\"\" TAB_NAME=\"TAB_NAME1\" RESULT_IN_SAXORDER=\"RESU1\" TERSERESPONSE=\"TERS1\" LOCALIZE_RESULT=\"LOCA1\" CUSTOM_FIELDS_CLASS_FILTER=\"CUSTOM_FIELDS_CLASS_FILTER1\"$searchFilter xmlns=\"http://schemas.datastream.net/MP_functions/GridRequest\" />
                     <GRID_TYPE TYPE=\"LIST\" xmlns=\"http://schemas.datastream.net/MP_functions/GridRequest\" />
                 </FUNCTION_REQUEST_INFO>
             </MP0118_GetGridHeaderData_001>

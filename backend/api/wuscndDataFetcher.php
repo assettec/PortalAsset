@@ -4,7 +4,17 @@
 require_once __DIR__ . '/config.php';
 require_once __DIR__ . '/wustrcDataFetcher.php'; // reutiliza buildXmlRequestHeader, getInforHostFromConfig e extractWustrcData
 
-function fetchWuscndData() {
+function fetchWuscndData($searchTerm = '', $popular = false) {
+    // Se não há termo de busca e não é popular, retornar vazio para performance
+    if (empty(trim($searchTerm)) && !$popular) {
+        return [
+            'success' => true,
+            'equipments' => [],
+            'total' => 0,
+            'message' => 'Nenhum termo de busca fornecido'
+        ];
+    }
+    
     try {
         $soapUrl = getInforHostFromConfig();
         if (!$soapUrl) {
@@ -17,11 +27,20 @@ function fetchWuscndData() {
         $credentials = getCredentials();
         $tenant = getTenant();
 
+        // Adicionar filtro de busca se fornecido
+        $searchFilter = '';
+        if (!empty(trim($searchTerm))) {
+            $searchFilter = " SEARCH_CRITERIA=\"$searchTerm\"";
+        }
+
+        // Definir número de linhas baseado no tipo de busca
+        $rowsLimit = $popular ? "100" : "1000"; // Popular: 100, Busca: 1000
+
         $header = buildXmlRequestHeader($credentials['username'], $tenant['id'], $credentials['password'], $tenant['organization']);
         $xmlBody = "<Body>
             <MP0118_GetGridHeaderData_001 xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" xmlns=\"http://schemas.datastream.net/MP_functions/MP0118_GetGridHeaderData_001\">
                 <FUNCTION_REQUEST_INFO REQUEST_TYPE=\"LIST.HEAD_DATA.STORED\">
-                    <GRID GRID_NAME=\"WUSCND\" USER_FUNCTION_NAME=\"WUSCND\" GRID_ID=\"\" NUMBER_OF_ROWS_FIRST_RETURNED=\"1000000000\" CURSOR_POSITION=\"\" TAB_NAME=\"TAB_NAME1\" RESULT_IN_SAXORDER=\"RESU1\" TERSERESPONSE=\"TERS1\" LOCALIZE_RESULT=\"LOCA1\" CUSTOM_FIELDS_CLASS_FILTER=\"CUSTOM_FIELDS_CLASS_FILTER1\" xmlns=\"http://schemas.datastream.net/MP_functions/GridRequest\" />
+                    <GRID GRID_NAME=\"WUSCND\" USER_FUNCTION_NAME=\"WUSCND\" GRID_ID=\"\" NUMBER_OF_ROWS_FIRST_RETURNED=\"$rowsLimit\" CURSOR_POSITION=\"\" TAB_NAME=\"TAB_NAME1\" RESULT_IN_SAXORDER=\"RESU1\" TERSERESPONSE=\"TERS1\" LOCALIZE_RESULT=\"LOCA1\" CUSTOM_FIELDS_CLASS_FILTER=\"CUSTOM_FIELDS_CLASS_FILTER1\"$searchFilter xmlns=\"http://schemas.datastream.net/MP_functions/GridRequest\" />
                     <GRID_TYPE TYPE=\"LIST\" xmlns=\"http://schemas.datastream.net/MP_functions/GridRequest\" />
                 </FUNCTION_REQUEST_INFO>
             </MP0118_GetGridHeaderData_001>
@@ -89,7 +108,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET' && basename($_SERVER['PHP_SELF']) === '
     header('Expires: 0');
 
     try {
-        $result = fetchWuscndData();
+        $searchTerm = isset($_GET['search']) ? $_GET['search'] : '';
+        $popular = isset($_GET['popular']) ? filter_var($_GET['popular'], FILTER_VALIDATE_BOOLEAN) : false;
+        $result = fetchWuscndData($searchTerm, $popular);
         echo json_encode($result, JSON_PRETTY_PRINT);
     } catch (Exception $e) {
         echo json_encode(['success' => false, 'error' => $e->getMessage()], JSON_PRETTY_PRINT);

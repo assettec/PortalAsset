@@ -24,7 +24,7 @@ function processRegistration($data) {
                 <CONTACTINFOID xmlns=\"http://schemas.datastream.net/MP_fields\">
                     <CONTACTINFOCODE></CONTACTINFOCODE>
                     <ORGANIZATIONID entity=\"User\">
-                        <ORGANIZATIONCODE>" . ORGANIZATION . "</ORGANIZATIONCODE>
+                        <ORGANIZATIONCODE>*</ORGANIZATIONCODE>
                         <DESCRIPTION></DESCRIPTION>
                     </ORGANIZATIONID>
                 </CONTACTINFOID>

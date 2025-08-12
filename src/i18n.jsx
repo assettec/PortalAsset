@@ -28,7 +28,7 @@ const DICTS = {
 
     quickActions: 'Ações Rápidas',
     viewRequests: 'Ver Solicitações',
-    newRequest: 'Nova Solicitação',
+    newRequest: 'Criar Solicitação',
 
     serviceRequests: 'Solicitações de Serviço',
     filter: 'Filtro',
@@ -47,7 +47,7 @@ const DICTS = {
     email: 'E-mail',
     evolution: 'Evolução da Ordem',
 
-    newServiceRequest: 'Nova Solicitação de Serviço',
+    newServiceRequest: 'Criar Solicitação de Serviço',
     equipmentLabel: 'Equipamento *',
     typeOrClick: 'Digite ou clique para selecionar',
     selectEquipment: 'Selecionar equipamento',
@@ -107,7 +107,7 @@ const DICTS = {
 
     quickActions: 'Quick Actions',
     viewRequests: 'View Requests',
-    newRequest: 'New Request',
+    newRequest: 'Create Request',
 
     serviceRequests: 'Service Requests',
     filter: 'Filter',
@@ -124,9 +124,9 @@ const DICTS = {
     status: 'Status',
     requestDate: 'Request Date',
     email: 'Email',
-    evolution: 'Work Order Progress',
+    evolution: 'Work Order Evolution',
 
-    newServiceRequest: 'New Service Request',
+    newServiceRequest: 'Create Service Request',
     equipmentLabel: 'Equipment *',
     typeOrClick: 'Type or click to select',
     selectEquipment: 'Select equipment',
@@ -186,7 +186,7 @@ const DICTS = {
 
     quickActions: 'Acciones Rápidas',
     viewRequests: 'Ver Solicitudes',
-    newRequest: 'Nueva Solicitud',
+    newRequest: 'Crear Solicitud',
 
     serviceRequests: 'Solicitudes de Servicio',
     filter: 'Filtro',
@@ -205,7 +205,7 @@ const DICTS = {
     email: 'Correo',
     evolution: 'Evolución de la Orden',
 
-    newServiceRequest: 'Nueva Solicitud de Servicio',
+    newServiceRequest: 'Crear Solicitud de Servicio',
     equipmentLabel: 'Equipo *',
     typeOrClick: 'Escriba o haga clic para seleccionar',
     selectEquipment: 'Seleccionar equipo',

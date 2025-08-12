@@ -37,6 +37,8 @@ function submitServiceRequest($payload) {
         $PROMPTDATA3  = ssr_xml_escape($payload['continuarTrabalho'] ?? ''); // É possível continuar o trabalho?
         $PROMPTDATA4  = ssr_xml_escape($payload['impacto'] ?? ''); // Impacto
         $PROMPTDATA5  = ssr_xml_escape($payload['categoria'] ?? ''); // Categoria
+        $PROMPTDATA6  = ssr_xml_escape($payload['emailUsuario'] ?? ''); // Email do usuário
+        $PROMPTDATA50 = 'COCT'; // COCT - valor fixo
         $PROMPTDATA51 = ssr_xml_escape($payload['detalhes'] ?? ''); // Detalhes da Solicitação
 
         // Cabeçalho
@@ -58,6 +60,8 @@ function submitServiceRequest($payload) {
             "  <PROMPTDATA3 xmlns=\"http://schemas.datastream.net/MP_fields\">{$PROMPTDATA3}</PROMPTDATA3> \n" .
             "  <PROMPTDATA4 xmlns=\"http://schemas.datastream.net/MP_fields\">{$PROMPTDATA4}</PROMPTDATA4> \n" .
             "  <PROMPTDATA5 xmlns=\"http://schemas.datastream.net/MP_fields\">{$PROMPTDATA5}</PROMPTDATA5> \n" .
+            "  <PROMPTDATA6 xmlns=\"http://schemas.datastream.net/MP_fields\">{$PROMPTDATA6}</PROMPTDATA6> \n" .
+            "  <PROMPTDATA50 xmlns=\"http://schemas.datastream.net/MP_fields\">{$PROMPTDATA50}</PROMPTDATA50> \n" .
             "  <PROMPTDATA51 xmlns=\"http://schemas.datastream.net/MP_fields\">{$PROMPTDATA51}</PROMPTDATA51> \n" .
             "  </TrackingData>\n" .
             "  </InterfaceTransactions>\n" .

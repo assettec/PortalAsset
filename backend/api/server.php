@@ -57,9 +57,10 @@ if ($method === 'GET' && preg_match('#/api/get-equipments$#', $path)) {
     header('Pragma: no-cache');
     header('Expires: 0');
 
-    // Parâmetros opcionais: source=wustrc|wuscnd|both|auto, q=termo
+    // Parâmetros opcionais: source=wustrc|wuscnd|both|auto, q=termo, popular=true|false
     $source = isset($_GET['source']) ? strtolower(trim($_GET['source'])) : 'wustrc';
     $query = isset($_GET['q']) ? trim($_GET['q']) : '';
+    $popular = isset($_GET['popular']) ? filter_var($_GET['popular'], FILTER_VALIDATE_BOOLEAN) : false;
 
     require_once __DIR__ . '/wustrcDataFetcher.php';
     require_once __DIR__ . '/wuscndDataFetcher.php';
@@ -123,7 +124,7 @@ if ($method === 'GET' && preg_match('#/api/get-equipments$#', $path)) {
 
     try {
         if ($source === 'wustrc') {
-            $r1 = fetchWustrcData();
+            $r1 = fetchWustrcData($query, $popular);
             $list = $r1['success'] ? ($r1['equipments'] ?? []) : [];
             $list = $filter($list);
             $resp['equipments'] = $list;
@@ -131,7 +132,7 @@ if ($method === 'GET' && preg_match('#/api/get-equipments$#', $path)) {
             echo json_encode($resp); exit;
         }
         if ($source === 'wuscnd') {
-            $r2 = fetchWuscndData();
+            $r2 = fetchWuscndData($query, $popular);
             $list = $r2['success'] ? ($r2['equipments'] ?? []) : [];
             $list = $filter($list);
             $resp['equipments'] = $list;
@@ -139,7 +140,7 @@ if ($method === 'GET' && preg_match('#/api/get-equipments$#', $path)) {
             echo json_encode($resp); exit;
         }
         // both|auto: tentar WUSTRC primeiro
-        $r1 = fetchWustrcData();
+        $r1 = fetchWustrcData($query, $popular);
         $list1 = $r1['success'] ? ($r1['equipments'] ?? []) : [];
         $list1f = $filter($list1);
 
@@ -149,7 +150,7 @@ if ($method === 'GET' && preg_match('#/api/get-equipments$#', $path)) {
             echo json_encode($resp); exit;
         }
 
-        $r2 = fetchWuscndData();
+        $r2 = fetchWuscndData($query, $popular);
         $list2 = $r2['success'] ? ($r2['equipments'] ?? []) : [];
         $list2f = $filter($list2);
 

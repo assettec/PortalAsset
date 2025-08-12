@@ -9,12 +9,12 @@ import { I18nProvider } from './i18n.jsx'
 createRoot(document.getElementById('root')).render(
   <StrictMode>
     <I18nProvider>
-      <BrowserRouter>
-        <Routes>
-          <Route path="/" element={<App />} />
-          <Route path="/mobile-dashboard" element={<MobileDashboard />} />
-        </Routes>
-      </BrowserRouter>
+    <BrowserRouter>
+      <Routes>
+        <Route path="/" element={<App />} />
+        <Route path="/mobile-dashboard" element={<MobileDashboard />} />
+      </Routes>
+    </BrowserRouter>
     </I18nProvider>
   </StrictMode>,
 )
