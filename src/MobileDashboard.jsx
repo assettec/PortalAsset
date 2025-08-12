@@ -42,10 +42,29 @@ function MobileDashboard() {
   // Impacto (WUDSRV - udfchar04)
   const [showImpactModal, setShowImpactModal] = useState(false);
   const [impactSearchTerm, setImpactSearchTerm] = useState('');
-  const [isLight, setIsLight] = useState(false);
+  const [isLight, setIsLight] = useState(() => {
+    // Carregar tema do localStorage ou usar dark como padrão
+    try {
+      const savedTheme = localStorage.getItem('portal-theme');
+      return savedTheme === 'light';
+    } catch {
+      return false; // Dark mode como padrão
+    }
+  });
   const [showDrawer, setShowDrawer] = useState(false);
   const toggleDrawer = () => setShowDrawer(v => !v);
-  const toggleTheme = () => setIsLight(v => !v);
+  const toggleTheme = () => {
+    setIsLight(v => {
+      const newTheme = !v;
+      // Salvar tema no localStorage
+      try {
+        localStorage.setItem('portal-theme', newTheme ? 'light' : 'dark');
+      } catch (error) {
+        console.warn('Não foi possível salvar o tema no localStorage:', error);
+      }
+      return newTheme;
+    });
+  };
 
   useEffect(() => {
     try { document.body.classList.toggle('theme-light', isLight); } catch {}

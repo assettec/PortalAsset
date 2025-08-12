@@ -2994,4 +2994,4 @@ body:not(.theme-light) .status-badge.unknown {
 body:not(.theme-light) .status-badge.monitoring {
   background: linear-gradient(135deg, #06b6d4 0%, #0891b2 100%) !important;
   box-shadow: 0 4px 16px rgba(6, 182, 212, 0.4) !important;
-}
+} 
