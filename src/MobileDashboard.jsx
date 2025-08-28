@@ -43,12 +43,12 @@ function MobileDashboard() {
   const [showImpactModal, setShowImpactModal] = useState(false);
   const [impactSearchTerm, setImpactSearchTerm] = useState('');
   const [isLight, setIsLight] = useState(() => {
-    // Carregar tema do localStorage ou usar dark como padrão
+    // Carregar tema do localStorage ou usar light como padrão
     try {
       const savedTheme = localStorage.getItem('portal-theme');
-      return savedTheme === 'light';
+      return savedTheme === 'dark' ? false : true; // Light mode como padrão
     } catch {
-      return false; // Dark mode como padrão
+      return true; // Light mode como padrão
     }
   });
   const [showDrawer, setShowDrawer] = useState(false);

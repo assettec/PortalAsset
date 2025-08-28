@@ -1,0 +1,4083 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+/* ===== RESET E CONFIGURAÇÕES BASE ===== */
+* {
+  box-sizing: border-box;
+}
+
+html, body {
+  height: 100%;
+  height: 100dvh;
+  overflow: hidden;
+  overflow-x: hidden;
+  overflow-y: hidden;
+  -webkit-text-size-adjust: 100%;
+  -ms-text-size-adjust: 100%;
+  touch-action: manipulation;
+}
+
+body, #root, .main-bg {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    min-height: 100vh;
+    margin: 0;
+  padding: 0;
+    background: linear-gradient(135deg, #101828 0%, #2563eb 60%, #38bdf8 100%);
+    position: relative;
+    width: 100vw;
+    height: 100vh;
+    height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    overflow-x: hidden;
+    overflow-y: hidden;
+}
+
+/* ===== BACKGROUND ANIMADO ===== */
+.background-mesh {
+    position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+    z-index: 0;
+    pointer-events: none;
+  opacity: 0.12;
+}
+
+.form-halo {
+    position: absolute;
+  top: 50%;
+  left: 50%;
+    transform: translate(-50%, -50%);
+  width: min(480px, 90vw);
+  height: min(340px, 60vh);
+    background: radial-gradient(ellipse at center, rgba(59,130,246,0.18) 0%, rgba(56,189,248,0.10) 60%, transparent 100%);
+    z-index: 1;
+    filter: blur(18px);
+    pointer-events: none;
+}
+
+/* ===== CONTAINER PRINCIPAL ===== */
+.login-container {
+    position: relative;
+    z-index: 2;
+  width: min(540px, 95vw);
+  max-width: 540px;
+    margin: 0 auto;
+    background: #fff;
+  padding: clamp(16px, 3vw, 32px) clamp(14px, 2.5vw, 24px);
+  border-radius: clamp(12px, 2vw, 18px);
+    box-shadow: 0 8px 32px 0 rgba(16,24,40,0.10);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    border: 1.5px solid #dbeafe;
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    box-sizing: border-box;
+  max-height: 90vh;
+  max-height: 90dvh;
+  overflow: hidden;
+  /* Garante que não tenha scroll no mobile */
+  min-height: fit-content;
+  height: auto;
+}
+
+/* ===== LOGO ===== */
+.logo-asset {
+  max-width: 200px;
+  max-height: 120px;
+  width: auto;
+  height: auto;
+    display: block;
+  margin: 0 auto clamp(20px, 3vw, 32px) auto;
+  user-select: none;
+  -webkit-user-select: none;
+  -moz-user-select: none;
+  -ms-user-select: none;
+  -webkit-user-drag: none;
+  -khtml-user-drag: none;
+  -moz-user-drag: none;
+  -o-user-drag: none;
+  user-drag: none;
+  pointer-events: none;
+}
+
+/* ===== TÍTULO ===== */
+h1 {
+    text-align: center;
+    color: #1a2440;
+  font-size: clamp(0.9rem, 2vw, 1.2rem);
+    font-weight: 600;
+  margin: 0 0 clamp(12px, 2vw, 16px) 0;
+  line-height: 1.3;
+    letter-spacing: 0.2px;
+}
+
+/* ===== FORMULÁRIO ===== */
+.form-group {
+    width: 100%;
+  margin-bottom: clamp(10px, 1.8vw, 14px);
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+}
+
+label {
+    display: block;
+  margin-bottom: clamp(4px, 0.8vw, 6px);
+    color: #5a6270;
+  font-size: clamp(0.85rem, 1.8vw, 0.95rem);
+    font-weight: 500;
+    letter-spacing: 0.05px;
+    padding-left: 2px;
+}
+
+input[type="email"], input[type="text"] {
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    box-sizing: border-box;
+  padding: clamp(10px, 2vw, 14px) clamp(8px, 1.6vw, 12px);
+    border: 1.1px solid #dbe2ef;
+  border-radius: clamp(6px, 1vw, 7px);
+  font-size: clamp(0.9rem, 1.8vw, 1rem);
+    background: #f7fafd;
+    color: #1a2440;
+  transition: all 0.3s ease;
+    outline: none;
+    box-shadow: 0 1.5px 6px rgba(16,24,40,0.04);
+  margin: 0;
+    display: block;
+}
+
+input[type="email"]:focus, input[type="text"]:focus {
+  border: 1.2px solid #2563eb;
+    background: #fff;
+  box-shadow: 0 2px 12px rgba(59,130,246,0.13);
+  transform: translateY(-1px);
+}
+
+/* ===== BOTÕES ===== */
+button[type="submit"] {
+    width: 100%;
+  background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+  color: white;
+    border: none;
+  padding: clamp(10px, 2vw, 14px);
+  border-radius: clamp(6px, 1vw, 7px);
+  font-size: clamp(0.9rem, 1.8vw, 1rem);
+    font-weight: 600;
+    cursor: pointer;
+  transition: all 0.3s ease;
+  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
+  margin-bottom: clamp(8px, 1.6vw, 12px);
+  letter-spacing: 0.5px;
+}
+
+button[type="submit"]:hover {
+  background: linear-gradient(135deg, #1d4ed8 0%, #1e40af 100%);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(37, 99, 235, 0.4);
+    filter: brightness(1.04);
+}
+
+button[type="submit"]::after {
+    display: none !important;
+}
+
+/* ===== BOTÃO REGISTRAR ===== */
+.register-btn {
+  width: 100%;
+  background: transparent;
+  color: #2563eb;
+  border: 1.5px solid #dbeafe;
+  padding: clamp(8px, 1.8vw, 12px);
+  border-radius: clamp(6px, 1vw, 7px);
+  font-size: clamp(0.8rem, 1.6vw, 0.9rem);
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  margin-bottom: clamp(10px, 1.8vw, 14px);
+  background: rgba(37, 99, 235, 0.02);
+}
+
+.register-btn:hover {
+  background: rgba(37, 99, 235, 0.08);
+  border-color: #2563eb;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.15);
+}
+
+/* ===== INFORMAÇÕES ===== */
+.info {
+  margin-top: clamp(10px, 1.8vw, 16px);
+    text-align: center;
+    color: #6b7280;
+  font-size: clamp(0.7rem, 1.4vw, 0.8rem);
+  line-height: 1.5;
+    font-weight: 400;
+  max-width: 100%;
+}
+
+.info p {
+  margin: clamp(8px, 1.5vw, 12px) 0 0 0;
+  line-height: 1.4;
+  word-wrap: break-word;
+  overflow-wrap: break-word;
+  max-width: 100%;
+}
+
+.asset-logo-small {
+  height: clamp(42px, 5vw, 50px);
+  width: auto;
+  max-width: 100%;
+  margin: 0 0 clamp(8px, 1.5vw, 12px) auto;
+  display: block;
+  user-select: none;
+  -webkit-user-select: none;
+  -moz-user-select: none;
+  -ms-user-select: none;
+  -webkit-user-drag: none;
+  -khtml-user-drag: none;
+  -moz-user-drag: none;
+  -o-user-drag: none;
+  user-drag: none;
+  pointer-events: none;
+}
+
+/* ===== FOOTER ===== */
+.footer {
+  margin-top: clamp(12px, 2vw, 18px);
+    color: #b0b8c9;
+  font-size: clamp(0.7rem, 1.3vw, 0.85rem);
+    text-align: center;
+    letter-spacing: 0.1px;
+    opacity: 0.85;
+  padding: clamp(6px, 1.2vw, 10px) 0;
+  line-height: 1.3;
+  word-wrap: break-word;
+  overflow-wrap: break-word;
+}
+
+/* ===== BLOQUEIO DE SCROLL PARA LOGIN ===== */
+/* PREVINE scroll quando teclado está aberto na página de login - SOLUÇÃO AGRESSIVA */
+body.keyboard-open {
+  overflow: hidden !important;
+  position: fixed !important;
+  width: 100% !important;
+  height: 100% !important;
+  touch-action: none !important;
+  -webkit-overflow-scrolling: auto !important;
+  overscroll-behavior: none !important;
+  -webkit-overscroll-behavior: none !important;
+}
+
+/* Container do login quando teclado está aberto */
+.keyboard-open .login-container {
+  position: fixed !important;
+  top: 50% !important;
+  left: 50% !important;
+  transform: translate(-50%, -50%) !important;
+  max-height: 90vh !important;
+  overflow: hidden !important;
+  z-index: 1000 !important;
+  touch-action: none !important;
+  -webkit-overflow-scrolling: auto !important;
+  overscroll-behavior: none !important;
+  -webkit-overscroll-behavior: none !important;
+}
+
+/* Solução específica para iOS */
+@supports (-webkit-overflow-scrolling: touch) {
+  body.keyboard-open {
+    position: absolute !important;
+  }
+  
+  .keyboard-open .login-container {
+    position: absolute !important;
+  }
+}
+
+/* ===== MODAL ===== */
+.modal {
+  position: fixed !important;
+  top: 0 !important;
+  left: 0 !important;
+  width: 100% !important;
+  background: rgba(0, 0, 0, 0.7) !important;
+  display: flex !important;
+  justify-content: center !important;
+  align-items: center !important;
+  z-index: 1000 !important;
+  backdrop-filter: blur(12px) !important;
+  -webkit-backdrop-filter: blur(12px) !important;
+  animation: modalFadeIn 0.3s ease-out !important;
+  padding: 20px !important;
+  box-sizing: border-box !important;
+  min-height: 100vh !important;
+}
+
+@keyframes modalFadeIn {
+  from { 
+    opacity: 0; 
+    backdrop-filter: blur(0px);
+    -webkit-backdrop-filter: blur(0px);
+  }
+  to { 
+    opacity: 1; 
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+  }
+}
+
+.modal-content {
+  background: white !important;
+  padding: 0 !important;
+  border-radius: 0 !important;
+  width: 100vw !important;
+  max-width: 100vw !important;
+  height: 100vh !important;
+  max-height: 100vh !important;
+  position: relative !important;
+  box-shadow: none !important;
+  animation: modalSlideIn 0.3s ease-out !important;
+  box-sizing: border-box !important;
+  border: none !important;
+}
+
+@keyframes modalSlideIn {
+  from { 
+    transform: translateY(-30px) scale(0.95); 
+    opacity: 0; 
+  }
+  to { 
+    transform: translateY(0) scale(1); 
+    opacity: 1; 
+  }
+}
+
+.modal-content h2 {
+  margin: 0 0 20px 0 !important;
+  color: #1a2440 !important;
+  font-size: 1.2rem !important;
+  font-weight: 600 !important;
+  text-align: center !important;
+  line-height: 1.3 !important;
+}
+
+.modal-content .form-group {
+  width: 100% !important;
+  margin-bottom: 16px !important;
+}
+
+.modal-content label {
+  color: #374151 !important;
+  font-size: 0.9rem !important;
+  margin-bottom: 6px !important;
+  display: block !important;
+  font-weight: 500 !important;
+}
+
+.modal-content input {
+  width: 100% !important;
+  padding: 12px 16px !important;
+  border: 1px solid #d1d5db !important;
+  border-radius: 12px !important;
+  font-size: 0.95rem !important;
+  background: #f9fafb !important;
+  transition: all 0.3s ease !important;
+  box-sizing: border-box !important;
+}
+
+.modal-content input:focus {
+  border-color: #2563eb !important;
+  background: #fff !important;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1) !important;
+  outline: none !important;
+}
+
+.modal-content input::placeholder {
+  color: #9ca3af !important;
+}
+
+.modal-content input[readonly] {
+  background: #f3f4f6 !important;
+  color: #6b7280 !important;
+}
+
+.modal-content button[type="submit"] {
+  width: 100% !important;
+  background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%) !important;
+  color: white !important;
+  border: none !important;
+  padding: 14px 16px !important;
+  border-radius: 12px !important;
+  font-size: 0.95rem !important;
+  font-weight: 600 !important;
+  cursor: pointer !important;
+  transition: all 0.3s ease !important;
+  margin-top: 8px !important;
+  box-shadow: 0 2px 8px rgba(37, 99, 235, 0.2) !important;
+}
+
+.modal-content button[type="submit"]:hover {
+  background: linear-gradient(135deg, #1d4ed8 0%, #1e40af 100%) !important;
+  transform: translateY(-1px) !important;
+  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3) !important;
+}
+
+.modal-content button[type="submit"]:disabled {
+  background: #9ca3af !important;
+  cursor: not-allowed !important;
+  transform: none !important;
+  box-shadow: none !important;
+}
+
+.close {
+  position: absolute !important;
+  top: 16px !important;
+  right: 16px !important;
+  font-size: 1.5rem !important;
+  cursor: pointer !important;
+  color: #9ca3af !important;
+  transition: all 0.3s ease !important;
+  width: 32px !important;
+  height: 32px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  border-radius: 50% !important;
+  background: rgba(156, 163, 175, 0.1) !important;
+  border: 1px solid rgba(156, 163, 175, 0.2) !important;
+}
+
+.close:hover {
+  color: #2563eb !important;
+  background: rgba(37, 99, 235, 0.1) !important;
+  border-color: rgba(37, 99, 235, 0.3) !important;
+  transform: scale(1.1) !important;
+}
+
+/* ===== RESPONSIVE DESIGN ESPECÍFICO PARA RESOLUÇÕES DE MONITOR ===== */
+
+/* ===== 1920 × 1080 (Full HD) ===== */
+@media (width: 1920px) and (height: 1080px) {
+    .login-container {
+    width: min(480px, 25vw);
+    padding: clamp(24px, 1.3vw, 28px) clamp(20px, 1.1vw, 24px);
+    max-height: 85vh;
+  }
+  
+    .logo-asset {
+    max-width: min(200px, 30vw);
+    max-height: min(100px, 12vh);
+  }
+  
+  h1 {
+    font-size: clamp(1.2rem, 1.3vw, 1.4rem);
+  }
+  
+  .form-halo {
+    width: min(460px, 60vw);
+    height: min(280px, 35vh);
+  }
+  
+  .footer {
+    margin-top: clamp(16px, 1.5vw, 20px);
+    font-size: clamp(0.8rem, 1.2vw, 0.9rem);
+  }
+}
+
+/* ===== 1680 × 1050 ===== */
+@media (width: 1680px) and (height: 1050px) {
+    .login-container {
+    width: min(460px, 27vw);
+    padding: clamp(22px, 1.4vw, 26px) clamp(18px, 1.2vw, 22px);
+    max-height: 85vh;
+  }
+  
+    .logo-asset {
+    max-width: min(190px, 32vw);
+    max-height: min(95px, 13vh);
+  }
+  
+  h1 {
+    font-size: clamp(1.15rem, 1.4vw, 1.35rem);
+  }
+}
+
+/* ===== 1600 × 1024 ===== */
+@media (width: 1600px) and (height: 1024px) {
+  .login-container {
+    width: min(450px, 28vw);
+    padding: clamp(20px, 1.4vw, 24px) clamp(16px, 1.2vw, 20px);
+    max-height: 85vh;
+  }
+  
+  .logo-asset {
+    max-width: min(180px, 33vw);
+    max-height: min(90px, 13vh);
+  }
+  
+  h1 {
+    font-size: clamp(1.1rem, 1.4vw, 1.3rem);
+  }
+}
+
+/* ===== 1600 × 900 ===== */
+@media (width: 1600px) and (height: 900px) {
+  .login-container {
+    width: min(440px, 28vw);
+    padding: clamp(18px, 1.3vw, 22px) clamp(14px, 1.1vw, 18px);
+    max-height: 80vh;
+  }
+  
+  .logo-asset {
+    max-width: min(175px, 33vw);
+    max-height: min(85px, 12vh);
+  }
+  
+  h1 {
+    font-size: clamp(1.05rem, 1.4vw, 1.25rem);
+  }
+}
+
+/* ===== 1440 × 1080 ===== */
+@media (width: 1440px) and (height: 1080px) {
+  .login-container {
+    width: min(420px, 29vw);
+    padding: clamp(20px, 1.5vw, 24px) clamp(16px, 1.3vw, 20px);
+    max-height: 85vh;
+  }
+  
+  .logo-asset {
+    max-width: min(170px, 35vw);
+    max-height: min(85px, 13vh);
+  }
+  
+  h1 {
+    font-size: clamp(1.1rem, 1.5vw, 1.3rem);
+  }
+}
+
+/* ===== 1440 × 900 ===== */
+@media (width: 1440px) and (height: 900px) {
+  .login-container {
+    width: min(410px, 28vw);
+    padding: clamp(18px, 1.4vw, 22px) clamp(14px, 1.2vw, 18px);
+    max-height: 80vh;
+  }
+  
+  .logo-asset {
+    max-width: min(165px, 34vw);
+    max-height: min(80px, 12vh);
+  }
+  
+  h1 {
+    font-size: clamp(1.05rem, 1.5vw, 1.25rem);
+  }
+}
+
+/* ===== 1366 × 768 ===== */
+@media (width: 1366px) and (height: 768px) {
+  .login-container {
+    width: min(400px, 29vw);
+    padding: clamp(16px, 1.4vw, 20px) clamp(12px, 1.2vw, 16px);
+    max-height: 75vh;
+  }
+  
+  .logo-asset {
+    max-width: min(160px, 35vw);
+    max-height: min(75px, 12vh);
+  }
+  
+  h1 {
+    font-size: clamp(1rem, 1.5vw, 1.2rem);
+  }
+  
+  .form-halo {
+    width: min(380px, 65vw);
+    height: min(240px, 40vh);
+  }
+}
+
+/* ===== 1360 × 768 ===== */
+@media (width: 1360px) and (height: 768px) {
+  .login-container {
+    width: min(390px, 29vw);
+    padding: clamp(16px, 1.4vw, 20px) clamp(12px, 1.2vw, 16px);
+    max-height: 75vh;
+  }
+  
+  .logo-asset {
+    max-width: min(155px, 35vw);
+    max-height: min(75px, 12vh);
+  }
+  
+  h1 {
+    font-size: clamp(1rem, 1.5vw, 1.2rem);
+  }
+}
+
+/* ===== 1280 × 1024 ===== */
+@media (width: 1280px) and (height: 1024px) {
+  .login-container {
+    width: min(380px, 30vw);
+    padding: clamp(18px, 1.5vw, 22px) clamp(14px, 1.3vw, 18px);
+    max-height: 85vh;
+  }
+  
+  .logo-asset {
+    max-width: min(150px, 36vw);
+    max-height: min(75px, 13vh);
+  }
+  
+  h1 {
+    font-size: clamp(1rem, 1.6vw, 1.2rem);
+  }
+}
+
+/* ===== 1280 × 960 ===== */
+@media (width: 1280px) and (height: 960px) {
+  .login-container {
+    width: min(370px, 29vw);
+    padding: clamp(16px, 1.5vw, 20px) clamp(12px, 1.3vw, 16px);
+    max-height: 80vh;
+  }
+  
+  .logo-asset {
+    max-width: min(145px, 35vw);
+    max-height: min(70px, 12vh);
+  }
+  
+  h1 {
+    font-size: clamp(0.95rem, 1.6vw, 1.15rem);
+  }
+}
+
+/* ===== 1280 × 800 ===== */
+@media (width: 1280px) and (height: 800px) {
+  .login-container {
+    width: min(360px, 28vw);
+    padding: clamp(14px, 1.4vw, 18px) clamp(10px, 1.2vw, 14px);
+    max-height: 75vh;
+  }
+  
+  .logo-asset {
+    max-width: min(140px, 34vw);
+    max-height: min(65px, 11vh);
+  }
+  
+  h1 {
+    font-size: clamp(0.9rem, 1.6vw, 1.1rem);
+  }
+}
+
+/* ===== 1280 × 768 ===== */
+@media (width: 1280px) and (height: 768px) {
+  .login-container {
+    width: min(350px, 27vw);
+    padding: clamp(14px, 1.4vw, 18px) clamp(10px, 1.2vw, 14px);
+    max-height: 75vh;
+  }
+  
+  .logo-asset {
+    max-width: min(135px, 33vw);
+    max-height: min(65px, 11vh);
+  }
+  
+  h1 {
+    font-size: clamp(0.9rem, 1.6vw, 1.1rem);
+  }
+}
+
+/* ===== 1280 × 720 ===== */
+@media (width: 1280px) and (height: 720px) {
+  .login-container {
+    width: min(340px, 27vw);
+    padding: clamp(12px, 1.3vw, 16px) clamp(8px, 1.1vw, 12px);
+    max-height: 70vh;
+  }
+  
+  .logo-asset {
+    max-width: min(130px, 33vw);
+    max-height: min(60px, 10vh);
+  }
+  
+  h1 {
+    font-size: clamp(0.85rem, 1.6vw, 1.05rem);
+  }
+}
+
+/* ===== 1176 × 664 ===== */
+@media (width: 1176px) and (height: 664px) {
+  .login-container {
+    width: min(320px, 27vw);
+    padding: clamp(10px, 1.2vw, 14px) clamp(6px, 1vw, 10px);
+    max-height: 70vh;
+  }
+  
+  .logo-asset {
+    max-width: min(120px, 34vw);
+    max-height: min(55px, 10vh);
+  }
+  
+  h1 {
+    font-size: clamp(0.8rem, 1.6vw, 1rem);
+  }
+}
+
+/* ===== 1152 × 864 ===== */
+@media (width: 1152px) and (height: 864px) {
+  .login-container {
+    width: min(330px, 29vw);
+    padding: clamp(12px, 1.4vw, 16px) clamp(8px, 1.2vw, 12px);
+    max-height: 80vh;
+  }
+  
+  .logo-asset {
+    max-width: min(125px, 36vw);
+    max-height: min(60px, 11vh);
+  }
+  
+  h1 {
+    font-size: clamp(0.85rem, 1.7vw, 1.05rem);
+  }
+}
+
+/* ===== 1024 × 768 ===== */
+@media (width: 1024px) and (height: 768px) {
+    .login-container {
+    width: min(300px, 29vw);
+    padding: clamp(12px, 1.6vw, 16px) clamp(8px, 1.4vw, 12px);
+    max-height: 75vh;
+  }
+  
+    .logo-asset {
+    max-width: min(115px, 37vw);
+    max-height: min(55px, 11vh);
+  }
+  
+  h1 {
+    font-size: clamp(0.8rem, 1.7vw, 1rem);
+  }
+  
+  .form-halo {
+    width: min(280px, 70vw);
+    height: min(200px, 45vh);
+  }
+}
+
+/* ===== 800 × 600 ===== */
+@media (width: 800px) and (height: 600px) {
+    .login-container {
+    width: min(280px, 35vw);
+    padding: clamp(8px, 1.6vw, 12px) clamp(4px, 1.4vw, 8px);
+    max-height: 70vh;
+  }
+  
+    .logo-asset {
+    max-width: min(90px, 40vw);
+    max-height: min(45px, 12vh);
+  }
+  
+  h1 {
+    font-size: clamp(0.7rem, 1.8vw, 0.9rem);
+  }
+  
+  .form-halo {
+    width: min(260px, 80vw);
+    height: min(180px, 50vh);
+  }
+}
+
+/* ===== REGRAS GERAIS PARA FOOTER EM TODAS AS RESOLUÇÕES ===== */
+@media (max-height: 900px) {
+  .footer {
+    margin-top: clamp(12px, 2vw, 16px);
+    font-size: clamp(0.7rem, 1.3vw, 0.85rem);
+  }
+  
+  .asset-logo-small {
+    height: clamp(38px, 4.5vw, 46px);
+    margin-bottom: clamp(6px, 1.2vw, 10px);
+  }
+}
+
+@media (max-height: 800px) {
+  .footer {
+    margin-top: clamp(10px, 1.8vw, 14px);
+    font-size: clamp(0.65rem, 1.2vw, 0.8rem);
+  }
+  
+  .asset-logo-small {
+    height: clamp(34px, 4vw, 42px);
+    margin-bottom: clamp(4px, 1vw, 8px);
+  }
+}
+
+@media (max-height: 700px) {
+  .footer {
+    margin-top: clamp(8px, 1.5vw, 12px);
+    font-size: clamp(0.6rem, 1.1vw, 0.75rem);
+  }
+  
+  .asset-logo-small {
+    height: clamp(30px, 3.5vw, 38px);
+    margin-bottom: clamp(2px, 0.8vw, 6px);
+  }
+}
+
+/* ===== RESPONSIVE DESIGN GERAL POR FAIXAS DE LARGURA ===== */
+
+/* ===== MONITORES GRANDES (1600px+) ===== */
+@media (min-width: 1600px) {
+  .login-container {
+    width: min(520px, 30vw);
+    padding: clamp(28px, 1.8vw, 32px) clamp(24px, 1.6vw, 28px);
+    max-height: 85vh;
+  }
+  
+  .logo-asset {
+    max-width: min(220px, 35vw);
+    max-height: min(120px, 15vh);
+  }
+  
+  .form-halo {
+    width: min(510px, 70vw);
+    height: min(320px, 45vh);
+  }
+}
+
+/* ===== MONITORES MÉDIOS (1366px - 1599px) ===== */
+@media (min-width: 1366px) and (max-width: 1599px) {
+  .login-container {
+    width: min(480px, 35vw);
+    padding: clamp(24px, 2.2vw, 28px) clamp(20px, 1.8vw, 24px);
+    max-height: 80vh;
+  }
+  
+  .logo-asset {
+    max-width: min(200px, 40vw);
+    max-height: min(100px, 15vh);
+  }
+  
+  .form-halo {
+    width: min(460px, 75vw);
+    height: min(280px, 50vh);
+  }
+}
+
+/* ===== MONITORES PEQUENOS (1024px - 1365px) ===== */
+@media (min-width: 1024px) and (max-width: 1365px) {
+  .login-container {
+    width: min(450px, 40vw);
+    padding: clamp(22px, 2.5vw, 26px) clamp(18px, 2vw, 22px);
+    max-height: 80vh;
+  }
+  
+  .logo-asset {
+    max-width: min(180px, 45vw);
+    max-height: min(90px, 18vh);
+  }
+  
+  .form-halo {
+    width: min(420px, 80vw);
+    height: min(260px, 55vh);
+  }
+}
+
+/* ===== TABLETS GRANDES (768px - 1023px) ===== */
+@media (min-width: 768px) and (max-width: 1023px) {
+  .login-container {
+    width: min(420px, 60vw);
+    padding: clamp(20px, 3.2vw, 24px) clamp(16px, 2.7vw, 20px);
+    max-height: 75vh;
+  }
+  
+  .logo-asset {
+    max-width: min(160px, 55vw);
+    max-height: min(80px, 22vh);
+  }
+  
+  .form-halo {
+    width: min(400px, 85vw);
+    height: min(240px, 60vh);
+  }
+}
+
+/* ===== TABLETS PEQUENOS (600px - 767px) ===== */
+@media (min-width: 600px) and (max-width: 767px) {
+  .login-container {
+    width: min(400px, 80vw);
+    padding: clamp(18px, 3.7vw, 22px) clamp(14px, 3.2vw, 18px);
+    max-height: 70vh;
+  }
+  
+  .logo-asset {
+    max-width: min(140px, 60vw);
+    max-height: min(70px, 25vh);
+  }
+  
+  .form-halo {
+    width: min(380px, 90vw);
+    height: min(220px, 65vh);
+  }
+}
+
+/* ===== MOBILE GRANDE (480px - 599px) ===== */
+@media (min-width: 480px) and (max-width: 599px) {
+    .login-container {
+    width: min(380px, 90vw);
+    padding: clamp(16px, 4.2vw, 20px) clamp(12px, 3.7vw, 16px);
+    max-height: 65vh;
+  }
+  
+    .logo-asset {
+    max-width: min(120px, 65vw);
+    max-height: min(60px, 28vh);
+  }
+  
+  .form-halo {
+    width: min(360px, 95vw);
+    height: min(200px, 70vh);
+  }
+}
+
+/* ===== MOBILE MÉDIO (400px - 479px) ===== */
+@media (min-width: 400px) and (max-width: 479px) {
+    .login-container {
+    width: min(360px, 95vw);
+    padding: clamp(14px, 4.7vw, 18px) clamp(10px, 4.2vw, 14px);
+    max-height: 60vh;
+  }
+  
+    .logo-asset {
+    max-width: min(100px, 70vw);
+    max-height: min(50px, 30vh);
+  }
+  
+  .form-halo {
+    width: min(340px, 98vw);
+    height: min(180px, 75vh);
+  }
+}
+
+/* ===== MOBILE PEQUENO (320px - 399px) ===== */
+@media (min-width: 320px) and (max-width: 399px) {
+  .login-container {
+    width: min(340px, 98vw);
+    padding: clamp(12px, 5.2vw, 16px) clamp(8px, 4.7vw, 12px);
+    max-height: 55vh;
+  }
+  
+  .logo-asset {
+    max-width: min(80px, 75vw);
+    max-height: min(40px, 32vh);
+  }
+  
+  .form-halo {
+    width: min(320px, 100vw);
+    height: min(160px, 80vh);
+  }
+}
+
+/* ===== MOBILE MUITO PEQUENO (até 319px) ===== */
+@media (max-width: 319px) {
+  .login-container {
+    width: 95vw;
+    padding: 10px 8px;
+    max-height: 50vh;
+  }
+  
+  .logo-asset {
+    max-width: 60px;
+    max-height: 30px;
+  }
+  
+  h1 {
+    font-size: 0.9rem;
+  }
+  
+    input[type="email"], input[type="text"] {
+    font-size: 0.85rem;
+    padding: 10px 8px;
+  }
+  
+button[type="submit"], .register-btn {
+    font-size: 0.85rem;
+    padding: 10px;
+  }
+  
+  .form-halo {
+    width: 90vw;
+    height: 140px;
+  }
+  
+  .footer {
+    margin-top: clamp(10px, 2vw, 14px);
+    font-size: clamp(0.6rem, 1vw, 0.7rem);
+  }
+}
+
+/* ===== AJUSTES ESPECÍFICOS PARA ALTURAS MENORES ===== */
+@media (max-height: 800px) and (min-width: 1024px) {
+  .login-container {
+    padding: clamp(20px, 2.5vw, 24px) clamp(16px, 2vw, 20px);
+    max-height: 90vh;
+  }
+  
+  .logo-asset {
+    max-height: min(70px, 10vh);
+  }
+  
+  .form-group {
+    margin-bottom: clamp(10px, 1.5vw, 14px);
+  }
+  
+    button[type="submit"], .register-btn {
+    padding: clamp(8px, 1.8vw, 12px);
+  }
+  
+    .info {
+    margin-top: clamp(8px, 1.5vw, 12px);
+    }
+  
+    .footer {
+    margin-top: clamp(12px, 2vw, 16px);
+    font-size: clamp(0.7rem, 1.2vw, 0.8rem);
+  }
+}
+
+/* ===== ORIENTAÇÃO LANDSCAPE ===== */
+@media (max-height: 600px) and (orientation: landscape) {
+  .main-bg {
+    justify-content: flex-start;
+    padding: 20px 0;
+  }
+  
+    .login-container {
+    margin: 0 auto;
+    padding: clamp(16px, 3vw, 20px) clamp(20px, 3vw, 24px);
+    max-height: 85vh;
+  }
+  
+    .logo-asset {
+    max-height: min(60px, 15vh);
+    margin-bottom: clamp(8px, 1.5vw, 12px);
+  }
+  
+  h1 {
+    margin-bottom: clamp(8px, 1.5vw, 12px);
+  }
+  
+  .form-group {
+    margin-bottom: clamp(6px, 1.2vw, 10px);
+  }
+  
+  .info {
+    margin-top: clamp(6px, 1.2vw, 10px);
+  }
+  
+  .footer {
+    margin-top: clamp(8px, 1.5vw, 12px);
+    font-size: clamp(0.65rem, 1.1vw, 0.75rem);
+  }
+}
+
+/* ===== ALTA RESOLUÇÃO (RETINA) ===== */
+@media (-webkit-min-device-pixel-ratio: 2), (min-resolution: 192dpi) {
+  .login-container {
+    border-width: 0.75px;
+  }
+  
+    input[type="email"], input[type="text"] {
+    border-width: 0.55px;
+  }
+  
+  button[type="submit"], .register-btn {
+    border-width: 0.75px;
+  }
+}
+
+/* ===== ACESSIBILIDADE ===== */
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+
+
+/* Zoom 125% */
+@media screen and (min-resolution: 1.25dppx) {
+  .login-container {
+    width: min(380px, 80vw);
+    padding: clamp(10px, 2vw, 20px) clamp(8px, 1.6vw, 14px);
+    max-height: 80vh;
+  }
+  
+  .logo-asset {
+    max-width: min(160px, 35vw);
+    max-height: min(90px, 14vh);
+  }
+  
+  h1 {
+    font-size: clamp(0.75rem, 1.4vw, 0.9rem);
+    margin-bottom: clamp(6px, 1.4vw, 10px);
+  }
+  
+  .form-group {
+    margin-bottom: clamp(4px, 1.2vw, 8px);
+  }
+  
+  label {
+    font-size: clamp(0.7rem, 1.2vw, 0.8rem);
+    margin-bottom: clamp(1px, 0.5vw, 3px);
+  }
+  
+  input[type="email"], input[type="text"] {
+    padding: clamp(4px, 1.4vw, 8px) clamp(2px, 1vw, 6px);
+    font-size: clamp(0.75rem, 1.2vw, 0.85rem);
+  }
+  
+  button[type="submit"] {
+    padding: clamp(4px, 1.4vw, 8px);
+    font-size: clamp(0.75rem, 1.2vw, 0.85rem);
+    margin-bottom: clamp(2px, 1vw, 6px);
+  }
+  
+.register-btn {
+    padding: clamp(2px, 1.2vw, 6px);
+    font-size: clamp(0.65rem, 1vw, 0.75rem);
+    margin-bottom: clamp(4px, 1.2vw, 8px);
+  }
+  
+  .info {
+    margin-top: clamp(4px, 1.2vw, 10px);
+    font-size: clamp(0.55rem, 1vw, 0.65rem);
+  }
+  
+  .info p {
+    margin: clamp(2px, 0.8vw, 6px) 0 0 0;
+    font-size: clamp(0.5rem, 0.9vw, 0.6rem);
+    line-height: 1.3;
+  }
+  
+  .asset-logo-small {
+    height: clamp(30px, 3.5vw, 38px);
+    margin-bottom: clamp(2px, 0.8vw, 6px);
+  }
+  
+  .footer {
+    margin-top: clamp(6px, 1.4vw, 12px);
+    font-size: clamp(0.55rem, 1vw, 0.7rem);
+  }
+}
+
+/* Zoom 150% */
+@media screen and (min-resolution: 1.5dppx) {
+  .login-container {
+    width: min(360px, 80vw);
+    padding: clamp(10px, 2vw, 20px) clamp(8px, 1.6vw, 14px);
+    max-height: 80vh;
+  }
+  
+  .logo-asset {
+    max-width: min(150px, 35vw);
+    max-height: min(80px, 14vh);
+  }
+  
+  h1 {
+    font-size: clamp(0.75rem, 1.4vw, 0.9rem);
+    margin-bottom: clamp(6px, 1.4vw, 10px);
+  }
+  
+  .form-group {
+    margin-bottom: clamp(4px, 1.2vw, 8px);
+  }
+  
+  label {
+    font-size: clamp(0.7rem, 1.2vw, 0.8rem);
+    margin-bottom: clamp(1px, 0.5vw, 3px);
+  }
+  
+  input[type="email"], input[type="text"] {
+    padding: clamp(4px, 1.4vw, 8px) clamp(2px, 1vw, 6px);
+    font-size: clamp(0.75rem, 1.2vw, 0.85rem);
+  }
+  
+  button[type="submit"] {
+    padding: clamp(4px, 1.4vw, 8px);
+    font-size: clamp(0.75rem, 1.2vw, 0.85rem);
+    margin-bottom: clamp(2px, 1vw, 6px);
+  }
+  
+  .register-btn {
+    padding: clamp(2px, 1.2vw, 6px);
+    font-size: clamp(0.65rem, 1vw, 0.75rem);
+    margin-bottom: clamp(4px, 1.2vw, 8px);
+  }
+  
+  .info {
+    margin-top: clamp(4px, 1.2vw, 10px);
+    font-size: clamp(0.55rem, 1vw, 0.65rem);
+  }
+  
+  .info p {
+    margin: clamp(2px, 0.8vw, 6px) 0 0 0;
+    font-size: clamp(0.5rem, 0.9vw, 0.6rem);
+    line-height: 1.3;
+  }
+  
+  .asset-logo-small {
+    height: clamp(30px, 3.5vw, 38px);
+    margin-bottom: clamp(2px, 0.8vw, 6px);
+  }
+  
+  .footer {
+    margin-top: clamp(6px, 1.4vw, 12px);
+    font-size: clamp(0.55rem, 1vw, 0.7rem);
+  }
+}
+
+/* Zoom 175% */
+@media screen and (min-resolution: 1.75dppx) {
+  .login-container {
+    width: min(300px, 75vw);
+    padding: clamp(8px, 1.8vw, 16px) clamp(6px, 1.4vw, 12px);
+    max-height: 75vh;
+  }
+  
+  .logo-asset {
+    max-width: min(120px, 30vw);
+    max-height: min(60px, 12vh);
+  }
+  
+  h1 {
+    font-size: clamp(0.7rem, 1.2vw, 0.8rem);
+    margin-bottom: clamp(4px, 1.2vw, 8px);
+  }
+  
+  .form-group {
+    margin-bottom: clamp(2px, 1vw, 6px);
+  }
+  
+  label {
+    font-size: clamp(0.65rem, 1vw, 0.75rem);
+    margin-bottom: clamp(1px, 0.3vw, 2px);
+  }
+  
+  input[type="email"], input[type="text"] {
+    padding: clamp(2px, 1.2vw, 6px) clamp(1px, 0.8vw, 4px);
+    font-size: clamp(0.7rem, 1vw, 0.8rem);
+  }
+  
+  button[type="submit"] {
+    padding: clamp(2px, 1.2vw, 6px);
+    font-size: clamp(0.7rem, 1vw, 0.8rem);
+    margin-bottom: clamp(1px, 0.8vw, 4px);
+  }
+  
+  .register-btn {
+    padding: clamp(1px, 1vw, 4px);
+    font-size: clamp(0.6rem, 0.8vw, 0.7rem);
+    margin-bottom: clamp(2px, 1vw, 6px);
+  }
+  
+  .info {
+    margin-top: clamp(2px, 1vw, 8px);
+    font-size: clamp(0.5rem, 0.8vw, 0.6rem);
+  }
+  
+  .info p {
+    margin: clamp(1px, 0.6vw, 4px) 0 0 0;
+    font-size: clamp(0.45rem, 0.7vw, 0.55rem);
+    line-height: 1.3;
+  }
+  
+  .asset-logo-small {
+    height: clamp(26px, 3vw, 34px);
+    margin-bottom: clamp(1px, 0.6vw, 4px);
+  }
+  
+  .footer {
+    margin-top: clamp(4px, 1.2vw, 10px);
+    font-size: clamp(0.45rem, 0.6vw, 0.6rem);
+  }
+}
+
+/* Zoom 200% */
+@media screen and (min-resolution: 2dppx) {
+  .login-container {
+    width: min(240px, 70vw);
+    padding: clamp(6px, 1.6vw, 12px) clamp(4px, 1.2vw, 8px);
+    max-height: 70vh;
+  }
+  
+  .logo-asset {
+    max-width: min(90px, 25vw);
+    max-height: min(45px, 10vh);
+  }
+  
+  h1 {
+    font-size: clamp(0.65rem, 1vw, 0.75rem);
+    margin-bottom: clamp(2px, 1vw, 6px);
+  }
+  
+  .form-group {
+    margin-bottom: clamp(1px, 0.8vw, 4px);
+  }
+  
+  label {
+    font-size: clamp(0.6rem, 0.8vw, 0.7rem);
+    margin-bottom: clamp(1px, 0.2vw, 1px);
+  }
+  
+  input[type="email"], input[type="text"] {
+    padding: clamp(1px, 1vw, 4px) clamp(1px, 0.6vw, 2px);
+    font-size: clamp(0.65rem, 0.8vw, 0.75rem);
+  }
+  
+  button[type="submit"] {
+    padding: clamp(1px, 1vw, 4px);
+    font-size: clamp(0.65rem, 0.8vw, 0.75rem);
+    margin-bottom: clamp(1px, 0.6vw, 2px);
+  }
+  
+  .register-btn {
+    padding: clamp(1px, 0.8vw, 2px);
+    font-size: clamp(0.55rem, 0.6vw, 0.65rem);
+    margin-bottom: clamp(1px, 0.8vw, 4px);
+  }
+  
+  .info {
+    margin-top: clamp(1px, 0.8vw, 6px);
+    font-size: clamp(0.45rem, 0.6vw, 0.55rem);
+  }
+  
+  .info p {
+    margin: clamp(1px, 0.4vw, 2px) 0 0 0;
+    font-size: clamp(0.4rem, 0.5vw, 0.5rem);
+    line-height: 1.2;
+  }
+  
+  .asset-logo-small {
+    height: clamp(22px, 2.5vw, 30px);
+    margin-bottom: clamp(1px, 0.4vw, 2px);
+  }
+  
+  .footer {
+    margin-top: clamp(2px, 1vw, 8px);
+    font-size: clamp(0.45rem, 0.6vw, 0.6rem);
+  }
+}
+
+/* Zoom 250% */
+@media screen and (min-resolution: 2.5dppx) {
+  .login-container {
+    width: min(180px, 65vw);
+    padding: clamp(4px, 1.4vw, 8px) clamp(2px, 1vw, 4px);
+    max-height: 65vh;
+  }
+  
+  .logo-asset {
+    max-width: min(70px, 20vw);
+    max-height: min(35px, 8vh);
+  }
+  
+  h1 {
+    font-size: clamp(0.6rem, 0.8vw, 0.7rem);
+    margin-bottom: clamp(1px, 0.8vw, 4px);
+  }
+  
+  .form-group {
+    margin-bottom: clamp(1px, 0.6vw, 2px);
+  }
+  
+  label {
+    font-size: clamp(0.55rem, 0.6vw, 0.65rem);
+    margin-bottom: clamp(1px, 0.1vw, 1px);
+  }
+  
+  input[type="email"], input[type="text"] {
+    padding: clamp(1px, 0.8vw, 2px) clamp(1px, 0.4vw, 1px);
+    font-size: clamp(0.6rem, 0.6vw, 0.7rem);
+  }
+  
+  button[type="submit"] {
+    padding: clamp(1px, 0.8vw, 2px);
+    font-size: clamp(0.6rem, 0.6vw, 0.7rem);
+    margin-bottom: clamp(1px, 0.4vw, 1px);
+  }
+  
+  .register-btn {
+    padding: clamp(1px, 0.6vw, 1px);
+    font-size: clamp(0.5rem, 0.4vw, 0.6rem);
+    margin-bottom: clamp(1px, 0.6vw, 2px);
+  }
+  
+  .info {
+    margin-top: clamp(1px, 0.6vw, 4px);
+    font-size: clamp(0.4rem, 0.4vw, 0.5rem);
+  }
+  
+  .info p {
+    margin: clamp(1px, 0.2vw, 1px) 0 0 0;
+    font-size: clamp(0.35rem, 0.3vw, 0.45rem);
+    line-height: 1.2;
+  }
+  
+  .asset-logo-small {
+    height: clamp(18px, 2vw, 26px);
+    margin-bottom: clamp(1px, 0.2vw, 1px);
+  }
+  
+  .footer {
+    margin-top: clamp(1px, 0.8vw, 6px);
+    font-size: clamp(0.4rem, 0.4vw, 0.55rem);
+  }
+}
+
+/* Zoom 300% */
+@media screen and (min-resolution: 3dppx) {
+  .login-container {
+    width: min(160px, 60vw);
+    padding: clamp(2px, 1.2vw, 4px) clamp(1px, 0.8vw, 2px);
+    max-height: 60vh;
+  }
+  
+  .logo-asset {
+    max-width: min(60px, 15vw);
+    max-height: min(30px, 6vh);
+  }
+  
+  h1 {
+    font-size: clamp(0.55rem, 0.6vw, 0.65rem);
+    margin-bottom: clamp(1px, 0.6vw, 2px);
+  }
+  
+  .form-group {
+    margin-bottom: clamp(1px, 0.4vw, 1px);
+  }
+  
+  label {
+    font-size: clamp(0.5rem, 0.4vw, 0.6rem);
+    margin-bottom: clamp(1px, 0.1vw, 1px);
+  }
+  
+  input[type="email"], input[type="text"] {
+    padding: clamp(1px, 0.6vw, 1px) clamp(1px, 0.2vw, 1px);
+    font-size: clamp(0.55rem, 0.4vw, 0.65rem);
+  }
+  
+  button[type="submit"] {
+    padding: clamp(1px, 0.6vw, 1px);
+    font-size: clamp(0.55rem, 0.4vw, 0.65rem);
+    margin-bottom: clamp(1px, 0.2vw, 1px);
+  }
+  
+  .register-btn {
+    padding: clamp(1px, 0.4vw, 1px);
+    font-size: clamp(0.45rem, 0.2vw, 0.55rem);
+    margin-bottom: clamp(1px, 0.4vw, 1px);
+  }
+  
+  .info {
+    margin-top: clamp(1px, 0.4vw, 2px);
+    font-size: clamp(0.35rem, 0.6vw, 0.45rem);
+  }
+  
+  .info p {
+    margin: clamp(1px, 0.1vw, 1px) 0 0 0;
+    font-size: clamp(0.3rem, 0.5vw, 0.4rem);
+    line-height: 1.1;
+  }
+  
+  .asset-logo-small {
+    height: clamp(14px, 1.5vw, 22px);
+    margin-bottom: clamp(1px, 0.1vw, 1px);
+  }
+  
+  .footer {
+    margin-top: clamp(1px, 0.6vw, 4px);
+    font-size: clamp(0.35rem, 0.6vw, 0.5rem);
+  }
+}
+
+/* ===== ZOOM OUT (REDUÇÃO) ===== */
+/* Zoom 90% */
+@media screen and (max-resolution: 0.9dppx) {
+  .login-container {
+    width: min(560px, 94vw);
+    padding: clamp(22px, 2.8vw, 32px) clamp(18px, 2.2vw, 24px);
+    max-height: 90vh;
+  }
+  
+  .logo-asset {
+    max-width: min(240px, 48vw);
+    max-height: min(130px, 18vh);
+  }
+  
+  h1 {
+    font-size: clamp(0.95rem, 2vw, 1.2rem);
+    margin-bottom: clamp(14px, 2.2vw, 18px);
+  }
+  
+  .form-group {
+    margin-bottom: clamp(10px, 1.8vw, 14px);
+  }
+  
+  label {
+    font-size: clamp(0.85rem, 1.8vw, 0.95rem);
+    margin-bottom: clamp(4px, 0.8vw, 6px);
+  }
+  
+  input[type="email"], input[type="text"] {
+    padding: clamp(10px, 2vw, 14px) clamp(8px, 1.6vw, 12px);
+    font-size: clamp(0.9rem, 1.8vw, 1rem);
+  }
+  
+  button[type="submit"] {
+    padding: clamp(10px, 2vw, 14px);
+    font-size: clamp(0.9rem, 1.8vw, 1rem);
+    margin-bottom: clamp(8px, 1.6vw, 12px);
+  }
+  
+  .register-btn {
+    padding: clamp(8px, 1.8vw, 12px);
+    font-size: clamp(0.8rem, 1.6vw, 0.9rem);
+    margin-bottom: clamp(10px, 1.8vw, 14px);
+  }
+  
+  .info {
+    margin-top: clamp(12px, 2vw, 18px);
+    font-size: clamp(0.7rem, 1.4vw, 0.8rem);
+  }
+  
+  .info p {
+    margin: clamp(8px, 1.6vw, 12px) 0 0 0;
+    font-size: clamp(0.65rem, 1.2vw, 0.75rem);
+    line-height: 1.4;
+  }
+  
+  .asset-logo-small {
+    height: clamp(40px, 4.5vw, 48px);
+    margin-bottom: clamp(8px, 1.6vw, 12px);
+  }
+  
+  .footer {
+    margin-top: clamp(14px, 2.4vw, 20px);
+    font-size: clamp(0.7rem, 1.2vw, 0.85rem);
+  }
+}
+
+/* Zoom 75% */
+@media screen and (max-resolution: 0.75dppx) {
+  .login-container {
+    width: min(640px, 96vw);
+    padding: clamp(28px, 3.2vw, 40px) clamp(24px, 2.8vw, 32px);
+    max-height: 94vh;
+  }
+  
+  .logo-asset {
+    max-width: min(280px, 54vw);
+    max-height: min(150px, 21vh);
+  }
+  
+  h1 {
+    font-size: clamp(1.1rem, 2.2vw, 1.4rem);
+    margin-bottom: clamp(18px, 2.6vw, 24px);
+  }
+  
+  .form-group {
+    margin-bottom: clamp(14px, 2vw, 18px);
+  }
+  
+  label {
+    font-size: clamp(0.95rem, 2vw, 1.05rem);
+    margin-bottom: clamp(5px, 1vw, 7px);
+  }
+  
+  input[type="email"], input[type="text"] {
+    padding: clamp(14px, 2.2vw, 18px) clamp(12px, 1.8vw, 16px);
+    font-size: clamp(1rem, 2vw, 1.1rem);
+  }
+  
+  button[type="submit"] {
+    padding: clamp(14px, 2.2vw, 18px);
+    font-size: clamp(1rem, 2vw, 1.1rem);
+    margin-bottom: clamp(12px, 1.8vw, 16px);
+  }
+  
+  .register-btn {
+    padding: clamp(12px, 2vw, 16px);
+    font-size: clamp(0.9rem, 1.8vw, 1rem);
+    margin-bottom: clamp(14px, 2vw, 18px);
+  }
+  
+  .info {
+    margin-top: clamp(16px, 2.2vw, 22px);
+    font-size: clamp(0.75rem, 1.6vw, 0.85rem);
+  }
+  
+  .info p {
+    margin: clamp(12px, 1.8vw, 16px) 0 0 0;
+    font-size: clamp(0.7rem, 1.4vw, 0.8rem);
+    line-height: 1.4;
+  }
+  
+  .asset-logo-small {
+    height: clamp(48px, 5vw, 56px);
+    margin-bottom: clamp(12px, 1.8vw, 16px);
+  }
+  
+  .footer {
+    margin-top: clamp(18px, 2.6vw, 24px);
+    font-size: clamp(0.75rem, 1.4vw, 0.9rem);
+  }
+}
+
+/* Zoom 50% */
+@media screen and (max-resolution: 0.5dppx) {
+  .login-container {
+    width: min(900px, 98vw);
+    padding: clamp(36px, 3.8vw, 48px) clamp(32px, 3.2vw, 40px);
+    max-height: 96vh;
+  }
+  
+  .logo-asset {
+    max-width: min(320px, 58vw);
+    max-height: min(180px, 24vh);
+  }
+  
+  h1 {
+    font-size: clamp(1.3rem, 2.4vw, 1.6rem);
+    margin-bottom: clamp(24px, 2.8vw, 32px);
+  }
+  
+  .form-group {
+    margin-bottom: clamp(18px, 2.4vw, 24px);
+  }
+  
+  label {
+    font-size: clamp(1.05rem, 2.2vw, 1.15rem);
+    margin-bottom: clamp(6px, 1.2vw, 8px);
+  }
+  
+  input[type="email"], input[type="text"] {
+    padding: clamp(18px, 2.4vw, 22px) clamp(16px, 2vw, 20px);
+    font-size: clamp(1.1rem, 2.2vw, 1.3rem);
+  }
+  
+  button[type="submit"] {
+    padding: clamp(18px, 2.4vw, 22px);
+    font-size: clamp(1.1rem, 2.2vw, 1.3rem);
+    margin-bottom: clamp(16px, 2vw, 20px);
+  }
+  
+  .register-btn {
+    padding: clamp(16px, 2.2vw, 20px);
+    font-size: clamp(1rem, 2vw, 1.1rem);
+    margin-bottom: clamp(18px, 2.2vw, 22px);
+  }
+  
+  .info {
+    margin-top: clamp(20px, 2.6vw, 28px);
+    font-size: clamp(0.85rem, 1.8vw, 0.95rem);
+  }
+  
+  .info p {
+    margin: clamp(16px, 2vw, 20px) 0 0 0;
+    font-size: clamp(0.8rem, 1.6vw, 0.9rem);
+    line-height: 1.4;
+  }
+  
+  .asset-logo-small {
+    height: clamp(56px, 5.5vw, 64px);
+    margin-bottom: clamp(16px, 2vw, 20px);
+  }
+  
+  .footer {
+    margin-top: clamp(24px, 3vw, 32px);
+    font-size: clamp(0.85rem, 1.6vw, 1rem);
+  }
+}
+
+/* ===== MODAL RESPONSIVE ===== */
+/* Tablets e telas médias */
+@media (max-width: 768px) {
+.modal-content {
+    width: 85%;
+    max-width: 350px;
+    padding: 20px;
+  }
+  
+.modal-content h2 {
+    font-size: 1.1rem;
+    margin-bottom: 16px;
+  }
+  
+  .modal-content .form-group {
+    margin-bottom: 14px;
+  }
+  
+.modal-content input {
+    padding: 10px 14px;
+    font-size: 0.9rem;
+  }
+  
+  .modal-content button[type="submit"] {
+    padding: 12px 14px;
+    font-size: 0.9rem;
+  }
+}
+
+/* Mobile */
+@media (max-width: 480px) {
+  .modal {
+    padding: 16px;
+  }
+  
+  .modal-content {
+    width: 90%;
+    max-width: 320px;
+    padding: 18px;
+  }
+  
+  .modal-content h2 {
+    font-size: 1rem;
+    margin-bottom: 14px;
+  }
+  
+  .modal-content .form-group {
+    margin-bottom: 12px;
+  }
+  
+  .modal-content input {
+    padding: 8px 12px;
+    font-size: 0.85rem;
+  }
+  
+.modal-content button[type="submit"] {
+    padding: 10px 12px;
+    font-size: 0.85rem;
+  }
+  
+.close {
+    top: 12px;
+    right: 12px;
+    width: 28px;
+    height: 28px;
+    font-size: 1.3rem;
+  }
+}
+
+/* Mobile pequeno */
+@media (max-width: 360px) {
+  .modal-content {
+    width: 95%;
+    max-width: 280px;
+    padding: 16px;
+  }
+  
+  .modal-content h2 {
+    font-size: 0.95rem;
+    margin-bottom: 12px;
+  }
+  
+  .modal-content .form-group {
+    margin-bottom: 10px;
+  }
+  
+  .modal-content input {
+    padding: 6px 10px;
+    font-size: 0.8rem;
+  }
+  
+  .modal-content button[type="submit"] {
+    padding: 8px 10px;
+    font-size: 0.8rem;
+  }
+}
+
+/* Orientação landscape em mobile */
+@media (max-height: 500px) and (orientation: landscape) {
+  .modal {
+    align-items: flex-start;
+    padding: 10px;
+  }
+  
+  .modal-content {
+    max-height: 90vh;
+    overflow-y: auto;
+  }
+  
+  .modal-content h2 {
+    margin-bottom: 10px;
+  }
+  
+  .modal-content .form-group {
+    margin-bottom: 8px;
+  }
+  
+  .modal-content input {
+    padding: 6px 10px;
+  }
+  
+  .modal-content button[type="submit"] {
+    padding: 8px 10px;
+  }
+}
+
+/* ===== ZOOM IN POR RESOLUÇÃO ===== */
+
+/* 1920x1080 - Zoom 110% */
+@media (width: 1920px) and (height: 1080px) and (min-resolution: 1.1dppx) {
+  .login-container {
+    width: min(480px, 88vw);
+    padding: clamp(14px, 2.4vw, 26px) clamp(12px, 2vw, 20px);
+    max-height: 88vh;
+  }
+  
+  .logo-asset {
+    max-width: min(200px, 42vw);
+    max-height: min(110px, 17vh);
+  }
+  
+  h1 {
+    font-size: clamp(0.85rem, 1.8vw, 1.05rem);
+    margin-bottom: clamp(10px, 1.8vw, 14px);
+  }
+  
+  .form-group {
+    margin-bottom: clamp(8px, 1.6vw, 12px);
+  }
+  
+  label {
+    font-size: clamp(0.8rem, 1.6vw, 0.9rem);
+    margin-bottom: clamp(3px, 0.8vw, 5px);
+  }
+  
+  input[type="email"], input[type="text"] {
+    padding: clamp(8px, 1.8vw, 12px) clamp(6px, 1.4vw, 10px);
+    font-size: clamp(0.85rem, 1.6vw, 0.95rem);
+  }
+  
+  button[type="submit"] {
+    padding: clamp(8px, 1.8vw, 12px);
+    font-size: clamp(0.85rem, 1.6vw, 0.95rem);
+    margin-bottom: clamp(6px, 1.4vw, 10px);
+  }
+  
+  .register-btn {
+    padding: clamp(6px, 1.6vw, 10px);
+    font-size: clamp(0.75rem, 1.4vw, 0.85rem);
+    margin-bottom: clamp(8px, 1.6vw, 12px);
+  }
+  
+  .info {
+    margin-top: clamp(8px, 1.6vw, 14px);
+    font-size: clamp(0.65rem, 1.2vw, 0.75rem);
+  }
+  
+  .info p {
+    margin: clamp(6px, 1.2vw, 10px) 0 0 0;
+    font-size: clamp(0.6rem, 1.1vw, 0.7rem);
+    line-height: 1.4;
+  }
+  
+  .asset-logo-small {
+    height: clamp(38px, 4.2vw, 46px);
+    margin-bottom: clamp(6px, 1.2vw, 10px);
+  }
+  
+  .footer {
+    margin-top: clamp(10px, 1.8vw, 16px);
+    font-size: clamp(0.65rem, 1.2vw, 0.8rem);
+  }
+}
+
+/* 1680x1050 - Zoom 110% */
+@media (width: 1680px) and (height: 1050px) and (min-resolution: 1.1dppx) {
+  .login-container {
+    width: min(460px, 86vw);
+    padding: clamp(13px, 2.3vw, 24px) clamp(11px, 1.9vw, 18px);
+    max-height: 86vh;
+  }
+  
+  .logo-asset {
+    max-width: min(190px, 40vw);
+    max-height: min(105px, 16vh);
+  }
+  
+  h1 {
+    font-size: clamp(0.82rem, 1.7vw, 1.02rem);
+    margin-bottom: clamp(9px, 1.7vw, 13px);
+  }
+  
+  .form-group {
+    margin-bottom: clamp(7px, 1.5vw, 11px);
+  }
+  
+  label {
+    font-size: clamp(0.78rem, 1.5vw, 0.88rem);
+    margin-bottom: clamp(2.5px, 0.7vw, 4.5px);
+  }
+  
+  input[type="email"], input[type="text"] {
+    padding: clamp(7px, 1.7vw, 11px) clamp(5px, 1.3vw, 9px);
+    font-size: clamp(0.82rem, 1.5vw, 0.92rem);
+  }
+  
+  button[type="submit"] {
+    padding: clamp(7px, 1.7vw, 11px);
+    font-size: clamp(0.82rem, 1.5vw, 0.92rem);
+    margin-bottom: clamp(5px, 1.3vw, 9px);
+  }
+  
+  .register-btn {
+    padding: clamp(5px, 1.5vw, 9px);
+    font-size: clamp(0.72rem, 1.3vw, 0.82rem);
+    margin-bottom: clamp(7px, 1.5vw, 11px);
+  }
+  
+  .info {
+    margin-top: clamp(7px, 1.5vw, 13px);
+    font-size: clamp(0.62rem, 1.1vw, 0.72rem);
+  }
+  
+  .info p {
+    margin: clamp(5px, 1.1vw, 9px) 0 0 0;
+    font-size: clamp(0.57rem, 1vw, 0.67rem);
+    line-height: 1.4;
+  }
+  
+  .asset-logo-small {
+    height: clamp(36px, 4vw, 44px);
+    margin-bottom: clamp(5px, 1.1vw, 9px);
+  }
+  
+  .footer {
+    margin-top: clamp(9px, 1.7vw, 15px);
+    font-size: clamp(0.62rem, 1.1vw, 0.77rem);
+  }
+}
+
+/* 1600x1024 - Zoom 110% */
+@media (width: 1600px) and (height: 1024px) and (min-resolution: 1.1dppx) {
+  .login-container {
+    width: min(440px, 85vw);
+    padding: clamp(12px, 2.2vw, 22px) clamp(10px, 1.8vw, 16px);
+    max-height: 85vh;
+  }
+  
+  .logo-asset {
+    max-width: min(180px, 38vw);
+    max-height: min(100px, 15vh);
+  }
+  
+  h1 {
+    font-size: clamp(0.8rem, 1.6vw, 1rem);
+    margin-bottom: clamp(8px, 1.6vw, 12px);
+  }
+  
+  .form-group {
+    margin-bottom: clamp(6px, 1.4vw, 10px);
+  }
+  
+  label {
+    font-size: clamp(0.75rem, 1.4vw, 0.85rem);
+    margin-bottom: clamp(2px, 0.6vw, 4px);
+  }
+  
+  input[type="email"], input[type="text"] {
+    padding: clamp(6px, 1.6vw, 10px) clamp(4px, 1.2vw, 8px);
+    font-size: clamp(0.8rem, 1.4vw, 0.9rem);
+  }
+  
+  button[type="submit"] {
+    padding: clamp(6px, 1.6vw, 10px);
+    font-size: clamp(0.8rem, 1.4vw, 0.9rem);
+    margin-bottom: clamp(4px, 1.2vw, 8px);
+  }
+  
+  .register-btn {
+    padding: clamp(4px, 1.4vw, 8px);
+    font-size: clamp(0.7rem, 1.2vw, 0.8rem);
+    margin-bottom: clamp(6px, 1.4vw, 10px);
+  }
+  
+  .info {
+    margin-top: clamp(6px, 1.4vw, 12px);
+    font-size: clamp(0.6rem, 1.1vw, 0.7rem);
+  }
+  
+  .info p {
+    margin: clamp(4px, 1vw, 8px) 0 0 0;
+    font-size: clamp(0.55rem, 1vw, 0.65rem);
+    line-height: 1.4;
+  }
+  
+  .asset-logo-small {
+    height: clamp(34px, 3.8vw, 42px);
+    margin-bottom: clamp(4px, 1vw, 8px);
+  }
+  
+  .footer {
+    margin-top: clamp(8px, 1.6vw, 14px);
+    font-size: clamp(0.6rem, 1.1vw, 0.75rem);
+  }
+}
+
+/* 1600x900 - Zoom 110% */
+@media (width: 1600px) and (height: 900px) and (min-resolution: 1.1dppx) {
+  .login-container {
+    width: min(450px, 87vw);
+    padding: clamp(13px, 2.3vw, 24px) clamp(11px, 1.9vw, 18px);
+    max-height: 87vh;
+  }
+  
+  .logo-asset {
+    max-width: min(190px, 41vw);
+    max-height: min(105px, 16vh);
+  }
+  
+  h1 {
+    font-size: clamp(0.82rem, 1.7vw, 1.02rem);
+    margin-bottom: clamp(9px, 1.7vw, 13px);
+  }
+  
+  .form-group {
+    margin-bottom: clamp(7px, 1.5vw, 11px);
+  }
+  
+  label {
+    font-size: clamp(0.78rem, 1.5vw, 0.88rem);
+    margin-bottom: clamp(2.5px, 0.7vw, 4.5px);
+  }
+  
+  input[type="email"], input[type="text"] {
+    padding: clamp(7px, 1.7vw, 11px) clamp(5px, 1.3vw, 9px);
+    font-size: clamp(0.82rem, 1.5vw, 0.92rem);
+  }
+  
+  button[type="submit"] {
+    padding: clamp(7px, 1.7vw, 11px);
+    font-size: clamp(0.82rem, 1.5vw, 0.92rem);
+    margin-bottom: clamp(5px, 1.3vw, 9px);
+  }
+  
+  .register-btn {
+    padding: clamp(5px, 1.5vw, 9px);
+    font-size: clamp(0.72rem, 1.3vw, 0.82rem);
+    margin-bottom: clamp(7px, 1.5vw, 11px);
+  }
+  
+  .info {
+    margin-top: clamp(7px, 1.5vw, 13px);
+    font-size: clamp(0.62rem, 1.1vw, 0.72rem);
+  }
+  
+  .info p {
+    margin: clamp(5px, 1.1vw, 9px) 0 0 0;
+    font-size: clamp(0.57rem, 1vw, 0.67rem);
+    line-height: 1.4;
+  }
+  
+  .asset-logo-small {
+    height: clamp(36px, 4vw, 44px);
+    margin-bottom: clamp(5px, 1.1vw, 9px);
+  }
+  
+  .footer {
+    margin-top: clamp(9px, 1.7vw, 15px);
+    font-size: clamp(0.62rem, 1.1vw, 0.77rem);
+  }
+}
+
+/* 1440x1080 - Zoom 110% */
+@media (width: 1440px) and (height: 1080px) and (min-resolution: 1.1dppx) {
+  .login-container {
+    width: min(420px, 84vw);
+    padding: clamp(11px, 2.1vw, 20px) clamp(9px, 1.7vw, 14px);
+    max-height: 84vh;
+  }
+  
+  .logo-asset {
+    max-width: min(170px, 36vw);
+    max-height: min(95px, 14vh);
+  }
+  
+  h1 {
+    font-size: clamp(0.78rem, 1.5vw, 0.98rem);
+    margin-bottom: clamp(7px, 1.5vw, 11px);
+  }
+  
+  .form-group {
+    margin-bottom: clamp(5px, 1.3vw, 9px);
+  }
+  
+  label {
+    font-size: clamp(0.73rem, 1.3vw, 0.83rem);
+    margin-bottom: clamp(1.5px, 0.5vw, 3.5px);
+  }
+  
+  input[type="email"], input[type="text"] {
+    padding: clamp(5px, 1.5vw, 9px) clamp(3px, 1.1vw, 7px);
+    font-size: clamp(0.78rem, 1.3vw, 0.88rem);
+  }
+  
+  button[type="submit"] {
+    padding: clamp(5px, 1.5vw, 9px);
+    font-size: clamp(0.78rem, 1.3vw, 0.88rem);
+    margin-bottom: clamp(3px, 1.1vw, 7px);
+  }
+  
+  .register-btn {
+    padding: clamp(3px, 1.3vw, 7px);
+    font-size: clamp(0.68rem, 1.1vw, 0.78rem);
+    margin-bottom: clamp(5px, 1.3vw, 9px);
+  }
+  
+  .info {
+    margin-top: clamp(5px, 1.3vw, 11px);
+    font-size: clamp(0.58rem, 1vw, 0.68rem);
+  }
+  
+  .info p {
+    margin: clamp(3px, 0.9vw, 7px) 0 0 0;
+    font-size: clamp(0.53rem, 0.9vw, 0.63rem);
+    line-height: 1.4;
+  }
+  
+  .asset-logo-small {
+    height: clamp(32px, 3.6vw, 40px);
+    margin-bottom: clamp(3px, 0.9vw, 7px);
+  }
+  
+  .footer {
+    margin-top: clamp(7px, 1.5vw, 13px);
+    font-size: clamp(0.58rem, 1vw, 0.73rem);
+  }
+}
+
+/* 1440x900 - Zoom 110% */
+@media (width: 1440px) and (height: 900px) and (min-resolution: 1.1dppx) {
+  .login-container {
+    width: min(430px, 85vw);
+    padding: clamp(12px, 2.2vw, 22px) clamp(10px, 1.8vw, 16px);
+    max-height: 85vh;
+  }
+  
+  .logo-asset {
+    max-width: min(180px, 38vw);
+    max-height: min(100px, 15vh);
+  }
+  
+  h1 {
+    font-size: clamp(0.8rem, 1.6vw, 1rem);
+    margin-bottom: clamp(8px, 1.6vw, 12px);
+  }
+  
+  .form-group {
+    margin-bottom: clamp(6px, 1.4vw, 10px);
+  }
+  
+  label {
+    font-size: clamp(0.75rem, 1.4vw, 0.85rem);
+    margin-bottom: clamp(2px, 0.6vw, 4px);
+  }
+  
+  input[type="email"], input[type="text"] {
+    padding: clamp(6px, 1.6vw, 10px) clamp(4px, 1.2vw, 8px);
+    font-size: clamp(0.8rem, 1.4vw, 0.9rem);
+  }
+  
+  button[type="submit"] {
+    padding: clamp(6px, 1.6vw, 10px);
+    font-size: clamp(0.8rem, 1.4vw, 0.9rem);
+    margin-bottom: clamp(4px, 1.2vw, 8px);
+  }
+  
+  .register-btn {
+    padding: clamp(4px, 1.4vw, 8px);
+    font-size: clamp(0.7rem, 1.2vw, 0.8rem);
+    margin-bottom: clamp(6px, 1.4vw, 10px);
+  }
+  
+  .info {
+    margin-top: clamp(6px, 1.4vw, 12px);
+    font-size: clamp(0.6rem, 1.1vw, 0.7rem);
+  }
+  
+  .info p {
+    margin: clamp(4px, 1vw, 8px) 0 0 0;
+    font-size: clamp(0.55rem, 1vw, 0.65rem);
+    line-height: 1.4;
+  }
+  
+  .asset-logo-small {
+    height: clamp(34px, 3.8vw, 42px);
+    margin-bottom: clamp(4px, 1vw, 8px);
+  }
+  
+  .footer {
+    margin-top: clamp(8px, 1.6vw, 14px);
+    font-size: clamp(0.6rem, 1.1vw, 0.75rem);
+  }
+}
+
+/* 1366x768 - Zoom 110% */
+@media (width: 1366px) and (height: 768px) and (min-resolution: 1.1dppx) {
+  .login-container {
+    width: min(400px, 82vw);
+    padding: clamp(10px, 2vw, 18px) clamp(8px, 1.6vw, 12px);
+    max-height: 82vh;
+  }
+  
+  .logo-asset {
+    max-width: min(160px, 34vw);
+    max-height: min(90px, 13vh);
+  }
+  
+  h1 {
+    font-size: clamp(0.75rem, 1.4vw, 0.95rem);
+    margin-bottom: clamp(6px, 1.4vw, 10px);
+  }
+  
+  .form-group {
+    margin-bottom: clamp(4px, 1.2vw, 8px);
+  }
+  
+  label {
+    font-size: clamp(0.7rem, 1.2vw, 0.8rem);
+    margin-bottom: clamp(1px, 0.5vw, 3px);
+  }
+  
+  input[type="email"], input[type="text"] {
+    padding: clamp(4px, 1.4vw, 8px) clamp(2px, 1vw, 6px);
+    font-size: clamp(0.75rem, 1.2vw, 0.85rem);
+  }
+  
+  button[type="submit"] {
+    padding: clamp(4px, 1.4vw, 8px);
+    font-size: clamp(0.75rem, 1.2vw, 0.85rem);
+    margin-bottom: clamp(2px, 1vw, 6px);
+  }
+  
+  .register-btn {
+    padding: clamp(2px, 1.2vw, 6px);
+    font-size: clamp(0.65rem, 1vw, 0.75rem);
+    margin-bottom: clamp(4px, 1.2vw, 8px);
+  }
+  
+  .info {
+    margin-top: clamp(4px, 1.2vw, 10px);
+    font-size: clamp(0.55rem, 0.9vw, 0.65rem);
+  }
+  
+  .info p {
+    margin: clamp(2px, 0.8vw, 6px) 0 0 0;
+    font-size: clamp(0.5rem, 0.8vw, 0.6rem);
+    line-height: 1.4;
+  }
+  
+  .asset-logo-small {
+    height: clamp(30px, 3.4vw, 38px);
+    margin-bottom: clamp(2px, 0.8vw, 6px);
+  }
+  
+  .footer {
+    margin-top: clamp(6px, 1.4vw, 12px);
+    font-size: clamp(0.55rem, 0.9vw, 0.7rem);
+  }
+}
+
+/* 1360x768 - Zoom 110% */
+@media (width: 1360px) and (height: 768px) and (min-resolution: 1.1dppx) {
+  .login-container {
+    width: min(390px, 81vw);
+    padding: clamp(9px, 1.9vw, 17px) clamp(7px, 1.5vw, 11px);
+    max-height: 81vh;
+  }
+  
+  .logo-asset {
+    max-width: min(155px, 33vw);
+    max-height: min(85px, 12vh);
+  }
+  
+  h1 {
+    font-size: clamp(0.72rem, 1.3vw, 0.92rem);
+    margin-bottom: clamp(5px, 1.3vw, 9px);
+  }
+  
+  .form-group {
+    margin-bottom: clamp(3px, 1.1vw, 7px);
+  }
+  
+  label {
+    font-size: clamp(0.67rem, 1.1vw, 0.77rem);
+    margin-bottom: clamp(0.5px, 0.4vw, 2.5px);
+  }
+  
+  input[type="email"], input[type="text"] {
+    padding: clamp(3px, 1.3vw, 7px) clamp(1px, 0.9vw, 5px);
+    font-size: clamp(0.72rem, 1.1vw, 0.82rem);
+  }
+  
+  button[type="submit"] {
+    padding: clamp(3px, 1.3vw, 7px);
+    font-size: clamp(0.72rem, 1.1vw, 0.82rem);
+    margin-bottom: clamp(1px, 0.9vw, 5px);
+  }
+  
+  .register-btn {
+    padding: clamp(1px, 1.1vw, 5px);
+    font-size: clamp(0.62rem, 0.9vw, 0.72rem);
+    margin-bottom: clamp(3px, 1.1vw, 7px);
+  }
+  
+  .info {
+    margin-top: clamp(3px, 1.1vw, 9px);
+    font-size: clamp(0.52rem, 0.8vw, 0.62rem);
+  }
+  
+  .info p {
+    margin: clamp(1px, 0.7vw, 5px) 0 0 0;
+    font-size: clamp(0.47rem, 0.7vw, 0.57rem);
+    line-height: 1.4;
+  }
+  
+  .asset-logo-small {
+    height: clamp(28px, 3.2vw, 36px);
+    margin-bottom: clamp(1px, 0.7vw, 5px);
+  }
+  
+  .footer {
+    margin-top: clamp(5px, 1.3vw, 11px);
+    font-size: clamp(0.52rem, 0.8vw, 0.67rem);
+  }
+}
+
+/* 1280x1024 - Zoom 110% */
+@media (width: 1280px) and (height: 1024px) and (min-resolution: 1.1dppx) {
+  .login-container {
+    width: min(380px, 80vw);
+    padding: clamp(10px, 2vw, 20px) clamp(8px, 1.6vw, 14px);
+    max-height: 80vh;
+  }
+  
+  .logo-asset {
+    max-width: min(150px, 32vw);
+    max-height: min(85px, 12vh);
+  }
+  
+  h1 {
+    font-size: clamp(0.7rem, 1.3vw, 0.9rem);
+    margin-bottom: clamp(5px, 1.3vw, 9px);
+  }
+  
+  .form-group {
+    margin-bottom: clamp(3px, 1.1vw, 7px);
+  }
+  
+  label {
+    font-size: clamp(0.65rem, 1.1vw, 0.75rem);
+    margin-bottom: clamp(0.5px, 0.4vw, 2.5px);
+  }
+  
+  input[type="email"], input[type="text"] {
+    padding: clamp(3px, 1.3vw, 7px) clamp(1px, 0.9vw, 5px);
+    font-size: clamp(0.7rem, 1.1vw, 0.8rem);
+  }
+  
+  button[type="submit"] {
+    padding: clamp(3px, 1.3vw, 7px);
+    font-size: clamp(0.7rem, 1.1vw, 0.8rem);
+    margin-bottom: clamp(1px, 0.9vw, 5px);
+  }
+  
+  .register-btn {
+    padding: clamp(1px, 1.1vw, 5px);
+    font-size: clamp(0.6rem, 0.9vw, 0.7rem);
+    margin-bottom: clamp(3px, 1.1vw, 7px);
+  }
+  
+  .info {
+    margin-top: clamp(3px, 1.1vw, 9px);
+    font-size: clamp(0.5rem, 0.8vw, 0.6rem);
+  }
+  
+  .info p {
+    margin: clamp(1px, 0.7vw, 5px) 0 0 0;
+    font-size: clamp(0.45rem, 0.7vw, 0.55rem);
+    line-height: 1.4;
+  }
+  
+  .asset-logo-small {
+    height: clamp(26px, 3vw, 34px);
+    margin-bottom: clamp(1px, 0.7vw, 5px);
+  }
+  
+  .footer {
+    margin-top: clamp(5px, 1.3vw, 11px);
+    font-size: clamp(0.5rem, 0.8vw, 0.65rem);
+  }
+}
+
+/* 1280x960 - Zoom 110% */
+@media (width: 1280px) and (height: 960px) and (min-resolution: 1.1dppx) {
+  .login-container {
+    width: min(370px, 79vw);
+    padding: clamp(9px, 1.9vw, 19px) clamp(7px, 1.5vw, 13px);
+    max-height: 79vh;
+  }
+  
+  .logo-asset {
+    max-width: min(145px, 31vw);
+    max-height: min(80px, 11vh);
+  }
+  
+  h1 {
+    font-size: clamp(0.68rem, 1.2vw, 0.88rem);
+    margin-bottom: clamp(4px, 1.2vw, 8px);
+  }
+  
+  .form-group {
+    margin-bottom: clamp(2px, 1vw, 6px);
+  }
+  
+  label {
+    font-size: clamp(0.63rem, 1vw, 0.73rem);
+    margin-bottom: clamp(0px, 0.3vw, 2px);
+  }
+  
+  input[type="email"], input[type="text"] {
+    padding: clamp(2px, 1.2vw, 6px) clamp(0px, 0.8vw, 4px);
+    font-size: clamp(0.68rem, 1vw, 0.78rem);
+  }
+  
+  button[type="submit"] {
+    padding: clamp(2px, 1.2vw, 6px);
+    font-size: clamp(0.68rem, 1vw, 0.78rem);
+    margin-bottom: clamp(0px, 0.8vw, 4px);
+  }
+  
+  .register-btn {
+    padding: clamp(0px, 1vw, 4px);
+    font-size: clamp(0.58rem, 0.8vw, 0.68rem);
+    margin-bottom: clamp(2px, 1vw, 6px);
+  }
+  
+  .info {
+    margin-top: clamp(2px, 1vw, 8px);
+    font-size: clamp(0.48rem, 0.7vw, 0.58rem);
+  }
+  
+  .info p {
+    margin: clamp(0px, 0.6vw, 4px) 0 0 0;
+    font-size: clamp(0.43rem, 0.6vw, 0.53rem);
+    line-height: 1.4;
+  }
+  
+  .asset-logo-small {
+    height: clamp(24px, 2.8vw, 32px);
+    margin-bottom: clamp(0px, 0.6vw, 4px);
+  }
+  
+  .footer {
+    margin-top: clamp(4px, 1.2vw, 10px);
+    font-size: clamp(0.48rem, 0.7vw, 0.63rem);
+  }
+}
+
+/* 1280x800 - Zoom 110% */
+@media (width: 1280px) and (height: 800px) and (min-resolution: 1.1dppx) {
+  .login-container {
+    width: min(360px, 78vw);
+    padding: clamp(8px, 1.8vw, 18px) clamp(6px, 1.4vw, 12px);
+    max-height: 78vh;
+  }
+  
+  .logo-asset {
+    max-width: min(140px, 30vw);
+    max-height: min(75px, 10vh);
+  }
+  
+  h1 {
+    font-size: clamp(0.65rem, 1.1vw, 0.85rem);
+    margin-bottom: clamp(3px, 1.1vw, 7px);
+  }
+  
+  .form-group {
+    margin-bottom: clamp(1px, 0.9vw, 5px);
+  }
+  
+  label {
+    font-size: clamp(0.6rem, 0.9vw, 0.7rem);
+    margin-bottom: clamp(-0.5px, 0.2vw, 1.5px);
+  }
+  
+  input[type="email"], input[type="text"] {
+    padding: clamp(1px, 1.1vw, 5px) clamp(-1px, 0.7vw, 3px);
+    font-size: clamp(0.65rem, 0.9vw, 0.75rem);
+  }
+  
+  button[type="submit"] {
+    padding: clamp(1px, 1.1vw, 5px);
+    font-size: clamp(0.65rem, 0.9vw, 0.75rem);
+    margin-bottom: clamp(-1px, 0.7vw, 3px);
+  }
+  
+  .register-btn {
+    padding: clamp(-1px, 0.9vw, 3px);
+    font-size: clamp(0.55rem, 0.7vw, 0.65rem);
+    margin-bottom: clamp(1px, 0.9vw, 5px);
+  }
+  
+  .info {
+    margin-top: clamp(1px, 0.9vw, 7px);
+    font-size: clamp(0.45rem, 0.6vw, 0.55rem);
+  }
+  
+  .info p {
+    margin: clamp(-1px, 0.5vw, 3px) 0 0 0;
+    font-size: clamp(0.4rem, 0.5vw, 0.5rem);
+    line-height: 1.4;
+  }
+  
+  .asset-logo-small {
+    height: clamp(22px, 2.6vw, 30px);
+    margin-bottom: clamp(-1px, 0.5vw, 3px);
+  }
+  
+  .footer {
+    margin-top: clamp(3px, 1.1vw, 9px);
+    font-size: clamp(0.45rem, 0.6vw, 0.6rem);
+  }
+}
+
+/* 1280x768 - Zoom 110% */
+@media (width: 1280px) and (height: 768px) and (min-resolution: 1.1dppx) {
+  .login-container {
+    width: min(350px, 77vw);
+    padding: clamp(7px, 1.7vw, 17px) clamp(5px, 1.3vw, 11px);
+    max-height: 77vh;
+  }
+  
+  .logo-asset {
+    max-width: min(135px, 29vw);
+    max-height: min(70px, 9vh);
+  }
+  
+  h1 {
+    font-size: clamp(0.62rem, 1vw, 0.82rem);
+    margin-bottom: clamp(2px, 1vw, 6px);
+  }
+  
+  .form-group {
+    margin-bottom: clamp(0px, 0.8vw, 4px);
+  }
+  
+  label {
+    font-size: clamp(0.57rem, 0.8vw, 0.67rem);
+    margin-bottom: clamp(-1px, 0.1vw, 1px);
+  }
+  
+  input[type="email"], input[type="text"] {
+    padding: clamp(0px, 1vw, 4px) clamp(-2px, 0.6vw, 2px);
+    font-size: clamp(0.62rem, 0.8vw, 0.72rem);
+  }
+  
+  button[type="submit"] {
+    padding: clamp(0px, 1vw, 4px);
+    font-size: clamp(0.62rem, 0.8vw, 0.72rem);
+    margin-bottom: clamp(-2px, 0.6vw, 2px);
+  }
+  
+  .register-btn {
+    padding: clamp(-2px, 0.8vw, 2px);
+    font-size: clamp(0.52rem, 0.6vw, 0.62rem);
+    margin-bottom: clamp(0px, 0.8vw, 4px);
+  }
+  
+  .info {
+    margin-top: clamp(0px, 0.8vw, 6px);
+    font-size: clamp(0.42rem, 0.5vw, 0.52rem);
+  }
+  
+  .info p {
+    margin: clamp(-2px, 0.4vw, 2px) 0 0 0;
+    font-size: clamp(0.37rem, 0.4vw, 0.47rem);
+    line-height: 1.4;
+  }
+  
+  .asset-logo-small {
+    height: clamp(20px, 2.4vw, 28px);
+    margin-bottom: clamp(-2px, 0.4vw, 2px);
+  }
+  
+  .footer {
+    margin-top: clamp(2px, 1vw, 8px);
+    font-size: clamp(0.42rem, 0.5vw, 0.57rem);
+  }
+}
+
+/* 1280x720 - Zoom 110% */
+@media (width: 1280px) and (height: 720px) and (min-resolution: 1.1dppx) {
+  .login-container {
+    width: min(340px, 76vw);
+    padding: clamp(6px, 1.6vw, 16px) clamp(4px, 1.2vw, 10px);
+    max-height: 76vh;
+  }
+  
+  .logo-asset {
+    max-width: min(130px, 28vw);
+    max-height: min(65px, 8vh);
+  }
+  
+  h1 {
+    font-size: clamp(0.58rem, 0.9vw, 0.78rem);
+    margin-bottom: clamp(1px, 0.9vw, 5px);
+  }
+  
+  .form-group {
+    margin-bottom: clamp(-1px, 0.7vw, 3px);
+  }
+  
+  label {
+    font-size: clamp(0.53rem, 0.7vw, 0.63rem);
+    margin-bottom: clamp(-2px, 0vw, 0px);
+  }
+  
+  input[type="email"], input[type="text"] {
+    padding: clamp(-1px, 0.9vw, 3px) clamp(-3px, 0.5vw, 1px);
+    font-size: clamp(0.58rem, 0.7vw, 0.68rem);
+  }
+  
+  button[type="submit"] {
+    padding: clamp(-1px, 0.9vw, 3px);
+    font-size: clamp(0.58rem, 0.7vw, 0.68rem);
+    margin-bottom: clamp(-3px, 0.5vw, 1px);
+  }
+  
+  .register-btn {
+    padding: clamp(-3px, 0.7vw, 1px);
+    font-size: clamp(0.48rem, 0.5vw, 0.58rem);
+    margin-bottom: clamp(-1px, 0.7vw, 3px);
+  }
+  
+  .info {
+    margin-top: clamp(-1px, 0.7vw, 5px);
+    font-size: clamp(0.38rem, 0.4vw, 0.48rem);
+  }
+  
+  .info p {
+    margin: clamp(-3px, 0.3vw, 1px) 0 0 0;
+    font-size: clamp(0.33rem, 0.3vw, 0.43rem);
+    line-height: 1.4;
+  }
+  
+  .asset-logo-small {
+    height: clamp(18px, 2.2vw, 26px);
+    margin-bottom: clamp(-3px, 0.3vw, 1px);
+  }
+  
+  .footer {
+    margin-top: clamp(1px, 0.9vw, 7px);
+    font-size: clamp(0.38rem, 0.4vw, 0.53rem);
+  }
+}
+
+/* 1176x664 - Zoom 110% */
+@media (width: 1176px) and (height: 664px) and (min-resolution: 1.1dppx) {
+  .login-container {
+    width: min(330px, 75vw);
+    padding: clamp(5px, 1.5vw, 15px) clamp(3px, 1.1vw, 9px);
+    max-height: 75vh;
+  }
+  
+  .logo-asset {
+    max-width: min(125px, 27vw);
+    max-height: min(60px, 7vh);
+  }
+  
+  h1 {
+    font-size: clamp(0.55rem, 0.8vw, 0.75rem);
+    margin-bottom: clamp(0px, 0.8vw, 4px);
+  }
+  
+  .form-group {
+    margin-bottom: clamp(-2px, 0.6vw, 2px);
+  }
+  
+  label {
+    font-size: clamp(0.5rem, 0.6vw, 0.6rem);
+    margin-bottom: clamp(-3px, -0.1vw, -1px);
+  }
+  
+  input[type="email"], input[type="text"] {
+    padding: clamp(-2px, 0.8vw, 2px) clamp(-4px, 0.4vw, 0px);
+    font-size: clamp(0.55rem, 0.6vw, 0.65rem);
+  }
+  
+  button[type="submit"] {
+    padding: clamp(-2px, 0.8vw, 2px);
+    font-size: clamp(0.55rem, 0.6vw, 0.65rem);
+    margin-bottom: clamp(-4px, 0.4vw, 0px);
+  }
+  
+  .register-btn {
+    padding: clamp(-4px, 0.6vw, 0px);
+    font-size: clamp(0.45rem, 0.4vw, 0.55rem);
+    margin-bottom: clamp(-2px, 0.6vw, 2px);
+  }
+  
+  .info {
+    margin-top: clamp(-2px, 0.6vw, 4px);
+    font-size: clamp(0.35rem, 0.3vw, 0.45rem);
+  }
+  
+  .info p {
+    margin: clamp(-4px, 0.2vw, 0px) 0 0 0;
+    font-size: clamp(0.3rem, 0.2vw, 0.4rem);
+    line-height: 1.4;
+  }
+  
+  .asset-logo-small {
+    height: clamp(16px, 2vw, 24px);
+    margin-bottom: clamp(-4px, 0.2vw, 0px);
+  }
+  
+  .footer {
+    margin-top: clamp(0px, 0.8vw, 6px);
+    font-size: clamp(0.35rem, 0.3vw, 0.5rem);
+  }
+}
+
+/* 1152x864 - Zoom 110% */
+@media (width: 1152px) and (height: 864px) and (min-resolution: 1.1dppx) {
+  .login-container {
+    width: min(340px, 76vw);
+    padding: clamp(6px, 1.6vw, 16px) clamp(4px, 1.2vw, 10px);
+    max-height: 76vh;
+  }
+  
+  .logo-asset {
+    max-width: min(130px, 28vw);
+    max-height: min(65px, 8vh);
+  }
+  
+  h1 {
+    font-size: clamp(0.58rem, 0.9vw, 0.78rem);
+    margin-bottom: clamp(1px, 0.9vw, 5px);
+  }
+  
+  .form-group {
+    margin-bottom: clamp(-1px, 0.7vw, 3px);
+  }
+  
+  label {
+    font-size: clamp(0.53rem, 0.7vw, 0.63rem);
+    margin-bottom: clamp(-2px, 0vw, 0px);
+  }
+  
+  input[type="email"], input[type="text"] {
+    padding: clamp(-1px, 0.9vw, 3px) clamp(-3px, 0.5vw, 1px);
+    font-size: clamp(0.58rem, 0.7vw, 0.68rem);
+  }
+  
+  button[type="submit"] {
+    padding: clamp(-1px, 0.9vw, 3px);
+    font-size: clamp(0.58rem, 0.7vw, 0.68rem);
+    margin-bottom: clamp(-3px, 0.5vw, 1px);
+  }
+  
+  .register-btn {
+    padding: clamp(-3px, 0.7vw, 1px);
+    font-size: clamp(0.48rem, 0.5vw, 0.58rem);
+    margin-bottom: clamp(-1px, 0.7vw, 3px);
+  }
+  
+  .info {
+    margin-top: clamp(-1px, 0.7vw, 5px);
+    font-size: clamp(0.38rem, 0.4vw, 0.48rem);
+  }
+  
+  .info p {
+    margin: clamp(-3px, 0.3vw, 1px) 0 0 0;
+    font-size: clamp(0.33rem, 0.3vw, 0.43rem);
+    line-height: 1.4;
+  }
+  
+  .asset-logo-small {
+    height: clamp(18px, 2.2vw, 26px);
+    margin-bottom: clamp(-3px, 0.3vw, 1px);
+  }
+  
+  .footer {
+    margin-top: clamp(1px, 0.9vw, 7px);
+    font-size: clamp(0.38rem, 0.4vw, 0.53rem);
+  }
+}
+
+/* 1024x768 - Zoom 110% */
+@media (width: 1024px) and (height: 768px) and (min-resolution: 1.1dppx) {
+  .login-container {
+    width: min(320px, 74vw);
+    padding: clamp(4px, 1.4vw, 14px) clamp(2px, 1vw, 8px);
+    max-height: 74vh;
+  }
+  
+  .logo-asset {
+    max-width: min(120px, 26vw);
+    max-height: min(55px, 6vh);
+  }
+  
+  h1 {
+    font-size: clamp(0.52rem, 0.7vw, 0.72rem);
+    margin-bottom: clamp(-1px, 0.7vw, 3px);
+  }
+  
+  .form-group {
+    margin-bottom: clamp(-3px, 0.5vw, 1px);
+  }
+  
+  label {
+    font-size: clamp(0.47rem, 0.5vw, 0.57rem);
+    margin-bottom: clamp(-4px, -0.2vw, -2px);
+  }
+  
+  input[type="email"], input[type="text"] {
+    padding: clamp(-3px, 0.7vw, 1px) clamp(-5px, 0.3vw, -1px);
+    font-size: clamp(0.52rem, 0.5vw, 0.62rem);
+  }
+  
+  button[type="submit"] {
+    padding: clamp(-3px, 0.7vw, 1px);
+    font-size: clamp(0.52rem, 0.5vw, 0.62rem);
+    margin-bottom: clamp(-5px, 0.3vw, -1px);
+  }
+  
+  .register-btn {
+    padding: clamp(-5px, 0.5vw, -1px);
+    font-size: clamp(0.42rem, 0.3vw, 0.52rem);
+    margin-bottom: clamp(-3px, 0.5vw, 1px);
+  }
+  
+  .info {
+    margin-top: clamp(-3px, 0.5vw, 3px);
+    font-size: clamp(0.32rem, 0.2vw, 0.42rem);
+  }
+  
+  .info p {
+    margin: clamp(-5px, 0.1vw, -1px) 0 0 0;
+    font-size: clamp(0.27rem, 0.1vw, 0.37rem);
+    line-height: 1.4;
+  }
+  
+  .asset-logo-small {
+    height: clamp(14px, 1.8vw, 22px);
+    margin-bottom: clamp(-5px, 0.1vw, -1px);
+  }
+  
+  .footer {
+    margin-top: clamp(-1px, 0.7vw, 5px);
+    font-size: clamp(0.32rem, 0.2vw, 0.47rem);
+  }
+}
+
+/* 800x600 - Zoom 110% */
+@media (width: 800px) and (height: 600px) and (min-resolution: 1.1dppx) {
+  .login-container {
+    width: min(280px, 70vw);
+    padding: clamp(2px, 1.2vw, 12px) clamp(0px, 0.8vw, 6px);
+    max-height: 70vh;
+  }
+  
+  .logo-asset {
+    max-width: min(100px, 22vw);
+    max-height: min(45px, 4vh);
+  }
+  
+  h1 {
+    font-size: clamp(0.45rem, 0.5vw, 0.65rem);
+    margin-bottom: clamp(-3px, 0.5vw, 1px);
+  }
+  
+  .form-group {
+    margin-bottom: clamp(-5px, 0.3vw, -1px);
+  }
+  
+  label {
+    font-size: clamp(0.4rem, 0.3vw, 0.5rem);
+    margin-bottom: clamp(-6px, -0.4vw, -4px);
+  }
+  
+  input[type="email"], input[type="text"] {
+    padding: clamp(-5px, 0.5vw, -1px) clamp(-7px, 0.1vw, -3px);
+    font-size: clamp(0.45rem, 0.3vw, 0.55rem);
+  }
+  
+  button[type="submit"] {
+    padding: clamp(-5px, 0.5vw, -1px);
+    font-size: clamp(0.45rem, 0.3vw, 0.55rem);
+    margin-bottom: clamp(-7px, 0.1vw, -3px);
+  }
+  
+  .register-btn {
+    padding: clamp(-7px, 0.3vw, -3px);
+    font-size: clamp(0.35rem, 0.1vw, 0.45rem);
+    margin-bottom: clamp(-5px, 0.3vw, -1px);
+  }
+  
+  .info {
+    margin-top: clamp(-5px, 0.3vw, 1px);
+    font-size: clamp(0.25rem, 0vw, 0.35rem);
+  }
+  
+  .info p {
+    margin: clamp(-7px, -0.1vw, -3px) 0 0 0;
+    font-size: clamp(0.2rem, -0.1vw, 0.3rem);
+    line-height: 1.4;
+  }
+  
+  .asset-logo-small {
+    height: clamp(12px, 1.6vw, 20px);
+    margin-bottom: clamp(-7px, -0.1vw, -3px);
+  }
+  
+  .footer {
+    margin-top: clamp(-3px, 0.5vw, 3px);
+    font-size: clamp(0.25rem, 0vw, 0.4rem);
+  }
+}
+
+/* ===== ZOOM 125% POR RESOLUÇÃO ===== */
+
+/* 1920x1080 - Zoom 125% */
+@media (width: 1920px) and (height: 1080px) and (min-resolution: 1.25dppx) {
+  .login-container {
+    width: min(400px, 82vw);
+    padding: clamp(10px, 2vw, 20px) clamp(8px, 1.6vw, 14px);
+    max-height: 82vh;
+  }
+  
+  .logo-asset {
+    max-width: min(170px, 36vw);
+    max-height: min(95px, 14vh);
+  }
+  
+  h1 {
+    font-size: clamp(0.7rem, 1.4vw, 0.9rem);
+    margin-bottom: clamp(6px, 1.4vw, 10px);
+  }
+  
+  .form-group {
+    margin-bottom: clamp(4px, 1.2vw, 8px);
+  }
+  
+  label {
+    font-size: clamp(0.65rem, 1.2vw, 0.75rem);
+    margin-bottom: clamp(1px, 0.5vw, 3px);
+  }
+  
+  input[type="email"], input[type="text"] {
+    padding: clamp(4px, 1.4vw, 8px) clamp(2px, 1vw, 6px);
+    font-size: clamp(0.7rem, 1.2vw, 0.8rem);
+  }
+  
+  button[type="submit"] {
+    padding: clamp(4px, 1.4vw, 8px);
+    font-size: clamp(0.7rem, 1.2vw, 0.8rem);
+    margin-bottom: clamp(2px, 1vw, 6px);
+  }
+  
+  .register-btn {
+    padding: clamp(2px, 1.2vw, 6px);
+    font-size: clamp(0.6rem, 1vw, 0.7rem);
+    margin-bottom: clamp(4px, 1.2vw, 8px);
+  }
+  
+  .info {
+    margin-top: clamp(4px, 1.2vw, 10px);
+    font-size: clamp(0.5rem, 0.9vw, 0.6rem);
+  }
+  
+  .info p {
+    margin: clamp(2px, 0.8vw, 6px) 0 0 0;
+    font-size: clamp(0.45rem, 0.8vw, 0.55rem);
+    line-height: 1.4;
+  }
+  
+  .asset-logo-small {
+    height: clamp(30px, 3.4vw, 38px);
+    margin-bottom: clamp(2px, 0.8vw, 6px);
+  }
+  
+  .footer {
+    margin-top: clamp(6px, 1.4vw, 12px);
+    font-size: clamp(0.5rem, 0.9vw, 0.65rem);
+  }
+}
+
+/* 1366x768 - Zoom 125% */
+@media (width: 1366px) and (height: 768px) and (min-resolution: 1.25dppx) {
+  .login-container {
+    width: min(320px, 76vw);
+    padding: clamp(6px, 1.6vw, 14px) clamp(4px, 1.2vw, 8px);
+    max-height: 76vh;
+  }
+  
+  .logo-asset {
+    max-width: min(130px, 28vw);
+    max-height: min(70px, 9vh);
+  }
+  
+  h1 {
+    font-size: clamp(0.58rem, 0.9vw, 0.78rem);
+    margin-bottom: clamp(2px, 0.9vw, 6px);
+  }
+  
+  .form-group {
+    margin-bottom: clamp(0px, 0.7vw, 4px);
+  }
+  
+  label {
+    font-size: clamp(0.53rem, 0.7vw, 0.63rem);
+    margin-bottom: clamp(-1px, 0.2vw, 1px);
+  }
+  
+  input[type="email"], input[type="text"] {
+    padding: clamp(0px, 0.9vw, 4px) clamp(-2px, 0.5vw, 2px);
+    font-size: clamp(0.58rem, 0.7vw, 0.68rem);
+  }
+  
+  button[type="submit"] {
+    padding: clamp(0px, 0.9vw, 4px);
+    font-size: clamp(0.58rem, 0.7vw, 0.68rem);
+    margin-bottom: clamp(-2px, 0.5vw, 2px);
+  }
+  
+  .register-btn {
+    padding: clamp(-2px, 0.7vw, 2px);
+    font-size: clamp(0.48rem, 0.5vw, 0.58rem);
+    margin-bottom: clamp(0px, 0.7vw, 4px);
+  }
+  
+  .info {
+    margin-top: clamp(0px, 0.7vw, 6px);
+    font-size: clamp(0.38rem, 0.4vw, 0.48rem);
+  }
+  
+  .info p {
+    margin: clamp(-2px, 0.3vw, 2px) 0 0 0;
+    font-size: clamp(0.33rem, 0.3vw, 0.43rem);
+    line-height: 1.4;
+  }
+  
+  .asset-logo-small {
+    height: clamp(24px, 2.8vw, 32px);
+    margin-bottom: clamp(-2px, 0.3vw, 2px);
+  }
+  
+  .footer {
+    margin-top: clamp(2px, 0.9vw, 8px);
+    font-size: clamp(0.38rem, 0.4vw, 0.53rem);
+  }
+}
+
+/* 1280x720 - Zoom 125% */
+@media (width: 1280px) and (height: 720px) and (min-resolution: 1.25dppx) {
+  .login-container {
+    width: min(300px, 74vw);
+    padding: clamp(4px, 1.4vw, 12px) clamp(2px, 1vw, 6px);
+    max-height: 74vh;
+  }
+  
+  .logo-asset {
+    max-width: min(110px, 24vw);
+    max-height: min(55px, 6vh);
+  }
+  
+  h1 {
+    font-size: clamp(0.52rem, 0.7vw, 0.72rem);
+    margin-bottom: clamp(0px, 0.7vw, 4px);
+  }
+  
+  .form-group {
+    margin-bottom: clamp(-2px, 0.5vw, 2px);
+  }
+  
+  label {
+    font-size: clamp(0.47rem, 0.5vw, 0.57rem);
+    margin-bottom: clamp(-3px, 0vw, -1px);
+  }
+  
+  input[type="email"], input[type="text"] {
+    padding: clamp(-2px, 0.7vw, 2px) clamp(-4px, 0.3vw, 0px);
+    font-size: clamp(0.52rem, 0.5vw, 0.62rem);
+  }
+  
+  button[type="submit"] {
+    padding: clamp(-2px, 0.7vw, 2px);
+    font-size: clamp(0.52rem, 0.5vw, 0.62rem);
+    margin-bottom: clamp(-4px, 0.3vw, 0px);
+  }
+  
+  .register-btn {
+    padding: clamp(-4px, 0.5vw, 0px);
+    font-size: clamp(0.42rem, 0.3vw, 0.52rem);
+    margin-bottom: clamp(-2px, 0.5vw, 2px);
+  }
+  
+  .info {
+    margin-top: clamp(-2px, 0.5vw, 4px);
+    font-size: clamp(0.32rem, 0.2vw, 0.42rem);
+  }
+  
+  .info p {
+    margin: clamp(-4px, 0.1vw, 0px) 0 0 0;
+    font-size: clamp(0.27rem, 0.1vw, 0.37rem);
+    line-height: 1.4;
+  }
+  
+  .asset-logo-small {
+    height: clamp(20px, 2.4vw, 28px);
+    margin-bottom: clamp(-4px, 0.1vw, 0px);
+  }
+  
+  .footer {
+    margin-top: clamp(0px, 0.7vw, 6px);
+    font-size: clamp(0.32rem, 0.2vw, 0.47rem);
+  }
+}
+
+/* ===== ZOOM 150% POR RESOLUÇÃO ===== */
+
+/* 1920x1080 - Zoom 150% */
+@media (width: 1920px) and (height: 1080px) and (min-resolution: 1.5dppx) {
+  .login-container {
+    width: min(320px, 78vw);
+    padding: clamp(6px, 1.6vw, 16px) clamp(4px, 1.2vw, 10px);
+    max-height: 78vh;
+  }
+  
+  .logo-asset {
+    max-width: min(140px, 32vw);
+    max-height: min(80px, 12vh);
+  }
+  
+  h1 {
+    font-size: clamp(0.55rem, 1.1vw, 0.75rem);
+    margin-bottom: clamp(2px, 1.1vw, 6px);
+  }
+  
+  .form-group {
+    margin-bottom: clamp(0px, 0.9vw, 4px);
+  }
+  
+  label {
+    font-size: clamp(0.5rem, 0.9vw, 0.6rem);
+    margin-bottom: clamp(-1px, 0.2vw, 1px);
+  }
+  
+  input[type="email"], input[type="text"] {
+    padding: clamp(0px, 1.1vw, 4px) clamp(-2px, 0.7vw, 2px);
+    font-size: clamp(0.55rem, 0.9vw, 0.65rem);
+  }
+  
+  button[type="submit"] {
+    padding: clamp(0px, 1.1vw, 4px);
+    font-size: clamp(0.55rem, 0.9vw, 0.65rem);
+    margin-bottom: clamp(-2px, 0.7vw, 2px);
+  }
+  
+  .register-btn {
+    padding: clamp(-2px, 0.9vw, 2px);
+    font-size: clamp(0.45rem, 0.7vw, 0.55rem);
+    margin-bottom: clamp(0px, 0.9vw, 4px);
+  }
+  
+  .info {
+    margin-top: clamp(0px, 0.9vw, 6px);
+    font-size: clamp(0.35rem, 0.6vw, 0.45rem);
+  }
+  
+  .info p {
+    margin: clamp(-2px, 0.4vw, 2px) 0 0 0;
+    font-size: clamp(0.3rem, 0.4vw, 0.4rem);
+    line-height: 1.4;
+  }
+  
+  .asset-logo-small {
+    height: clamp(24px, 2.8vw, 32px);
+    margin-bottom: clamp(-2px, 0.4vw, 2px);
+  }
+  
+  .footer {
+    margin-top: clamp(2px, 1.1vw, 8px);
+    font-size: clamp(0.35rem, 0.6vw, 0.5rem);
+  }
+}
+
+/* 1366x768 - Zoom 150% */
+@media (width: 1366px) and (height: 768px) and (min-resolution: 1.5dppx) {
+  .login-container {
+    width: min(280px, 72vw);
+    padding: clamp(2px, 1.2vw, 10px) clamp(0px, 0.8vw, 4px);
+    max-height: 72vh;
+  }
+  
+  .logo-asset {
+    max-width: min(110px, 24vw);
+    max-height: min(55px, 6vh);
+  }
+  
+  h1 {
+    font-size: clamp(0.45rem, 0.6vw, 0.65rem);
+    margin-bottom: clamp(-2px, 0.6vw, 2px);
+  }
+  
+  .form-group {
+    margin-bottom: clamp(-4px, 0.4vw, 0px);
+  }
+  
+  label {
+    font-size: clamp(0.4rem, 0.4vw, 0.5rem);
+    margin-bottom: clamp(-5px, -0.2vw, -3px);
+  }
+  
+  input[type="email"], input[type="text"] {
+    padding: clamp(-4px, 0.6vw, 0px) clamp(-6px, 0.2vw, -2px);
+    font-size: clamp(0.45rem, 0.4vw, 0.55rem);
+  }
+  
+  button[type="submit"] {
+    padding: clamp(-4px, 0.6vw, 0px);
+    font-size: clamp(0.45rem, 0.4vw, 0.55rem);
+    margin-bottom: clamp(-6px, 0.2vw, -2px);
+  }
+  
+  .register-btn {
+    padding: clamp(-6px, 0.4vw, -2px);
+    font-size: clamp(0.35rem, 0.2vw, 0.45rem);
+    margin-bottom: clamp(-4px, 0.4vw, 0px);
+  }
+  
+  .info {
+    margin-top: clamp(-4px, 0.4vw, 2px);
+    font-size: clamp(0.25rem, 0.1vw, 0.35rem);
+  }
+  
+  .info p {
+    margin: clamp(-6px, 0vw, -2px) 0 0 0;
+    font-size: clamp(0.2rem, 0vw, 0.3rem);
+    line-height: 1.4;
+  }
+  
+  .asset-logo-small {
+    height: clamp(18px, 2.2vw, 26px);
+    margin-bottom: clamp(-6px, 0vw, -2px);
+  }
+  
+  .footer {
+    margin-top: clamp(-2px, 0.6vw, 4px);
+    font-size: clamp(0.25rem, 0.1vw, 0.4rem);
+  }
+}
+
+/* ===== ZOOM 175% POR RESOLUÇÃO ===== */
+
+/* 1920x1080 - Zoom 175% */
+@media (width: 1920px) and (height: 1080px) and (min-resolution: 1.75dppx) {
+  .login-container {
+    width: min(280px, 75vw);
+    padding: clamp(4px, 1.4vw, 14px) clamp(2px, 1vw, 8px);
+    max-height: 75vh;
+  }
+  
+  .logo-asset {
+    max-width: min(120px, 28vw);
+    max-height: min(65px, 9vh);
+  }
+  
+  h1 {
+    font-size: clamp(0.45rem, 0.9vw, 0.65rem);
+    margin-bottom: clamp(0px, 0.9vw, 4px);
+  }
+  
+  .form-group {
+    margin-bottom: clamp(-2px, 0.7vw, 2px);
+  }
+  
+  label {
+    font-size: clamp(0.4rem, 0.7vw, 0.5rem);
+    margin-bottom: clamp(-3px, 0vw, -1px);
+  }
+  
+  input[type="email"], input[type="text"] {
+    padding: clamp(-2px, 0.9vw, 2px) clamp(-4px, 0.5vw, 0px);
+    font-size: clamp(0.45rem, 0.7vw, 0.55rem);
+  }
+  
+  button[type="submit"] {
+    padding: clamp(-2px, 0.9vw, 2px);
+    font-size: clamp(0.45rem, 0.7vw, 0.55rem);
+    margin-bottom: clamp(-4px, 0.5vw, 0px);
+  }
+  
+  .register-btn {
+    padding: clamp(-4px, 0.7vw, 0px);
+    font-size: clamp(0.35rem, 0.5vw, 0.45rem);
+    margin-bottom: clamp(-2px, 0.7vw, 2px);
+  }
+  
+  .info {
+    margin-top: clamp(-2px, 0.7vw, 4px);
+    font-size: clamp(0.25rem, 0.4vw, 0.35rem);
+  }
+  
+  .info p {
+    margin: clamp(-4px, 0.2vw, 0px) 0 0 0;
+    font-size: clamp(0.2rem, 0.2vw, 0.3rem);
+    line-height: 1.4;
+  }
+  
+  .asset-logo-small {
+    height: clamp(20px, 2.4vw, 28px);
+    margin-bottom: clamp(-4px, 0.2vw, 0px);
+  }
+  
+  .footer {
+    margin-top: clamp(0px, 0.9vw, 6px);
+    font-size: clamp(0.25rem, 0.4vw, 0.4rem);
+  }
+}
+
+/* 1366x768 - Zoom 175% */
+@media (width: 1366px) and (height: 768px) and (min-resolution: 1.75dppx) {
+  .login-container {
+    width: min(240px, 68vw);
+    padding: clamp(0px, 1vw, 8px) clamp(-2px, 0.6vw, 2px);
+    max-height: 68vh;
+  }
+  
+  .logo-asset {
+    max-width: min(90px, 20vw);
+    max-height: min(45px, 4vh);
+  }
+  
+  h1 {
+    font-size: clamp(0.35rem, 0.4vw, 0.55rem);
+    margin-bottom: clamp(-4px, 0.4vw, 0px);
+  }
+  
+  .form-group {
+    margin-bottom: clamp(-6px, 0.2vw, -2px);
+  }
+  
+  label {
+    font-size: clamp(0.3rem, 0.2vw, 0.4rem);
+    margin-bottom: clamp(-7px, -0.4vw, -5px);
+  }
+  
+  input[type="email"], input[type="text"] {
+    padding: clamp(-6px, 0.4vw, -2px) clamp(-8px, 0vw, -4px);
+    font-size: clamp(0.35rem, 0.2vw, 0.45rem);
+  }
+  
+  button[type="submit"] {
+    padding: clamp(-6px, 0.4vw, -2px);
+    font-size: clamp(0.35rem, 0.2vw, 0.45rem);
+    margin-bottom: clamp(-8px, 0vw, -4px);
+  }
+  
+  .register-btn {
+    padding: clamp(-8px, 0.2vw, -4px);
+    font-size: clamp(0.25rem, 0vw, 0.35rem);
+    margin-bottom: clamp(-6px, 0.2vw, -2px);
+  }
+  
+  .info {
+    margin-top: clamp(-6px, 0.2vw, 0px);
+    font-size: clamp(0.15rem, -0.1vw, 0.25rem);
+  }
+  
+  .info p {
+    margin: clamp(-8px, -0.2vw, -4px) 0 0 0;
+    font-size: clamp(0.1rem, -0.2vw, 0.2rem);
+    line-height: 1.4;
+  }
+  
+  .asset-logo-small {
+    height: clamp(14px, 1.8vw, 22px);
+    margin-bottom: clamp(-8px, -0.2vw, -4px);
+  }
+  
+  .footer {
+    margin-top: clamp(-4px, 0.4vw, 2px);
+    font-size: clamp(0.15rem, -0.1vw, 0.3rem);
+  }
+}
+
+/* ===== ZOOM 200% POR RESOLUÇÃO ===== */
+
+/* 1920x1080 - Zoom 200% */
+@media (width: 1920px) and (height: 1080px) and (min-resolution: 2dppx) {
+  .login-container {
+    width: min(240px, 72vw);
+    padding: clamp(2px, 1.2vw, 12px) clamp(0px, 0.8vw, 6px);
+    max-height: 72vh;
+  }
+  
+  .logo-asset {
+    max-width: min(100px, 24vw);
+    max-height: min(55px, 6vh);
+  }
+  
+  h1 {
+    font-size: clamp(0.35rem, 0.7vw, 0.55rem);
+    margin-bottom: clamp(-2px, 0.7vw, 2px);
+  }
+  
+  .form-group {
+    margin-bottom: clamp(-4px, 0.5vw, 0px);
+  }
+  
+  label {
+    font-size: clamp(0.3rem, 0.5vw, 0.4rem);
+    margin-bottom: clamp(-5px, -0.2vw, -3px);
+  }
+  
+  input[type="email"], input[type="text"] {
+    padding: clamp(-4px, 0.7vw, 0px) clamp(-6px, 0.3vw, -2px);
+    font-size: clamp(0.35rem, 0.5vw, 0.45rem);
+  }
+  
+  button[type="submit"] {
+    padding: clamp(-4px, 0.7vw, 0px);
+    font-size: clamp(0.35rem, 0.5vw, 0.45rem);
+    margin-bottom: clamp(-6px, 0.3vw, -2px);
+  }
+  
+  .register-btn {
+    padding: clamp(-6px, 0.5vw, -2px);
+    font-size: clamp(0.25rem, 0.3vw, 0.35rem);
+    margin-bottom: clamp(-4px, 0.5vw, 0px);
+  }
+  
+  .info {
+    margin-top: clamp(-4px, 0.5vw, 2px);
+    font-size: clamp(0.15rem, 0.2vw, 0.25rem);
+  }
+  
+  .info p {
+    margin: clamp(-6px, 0vw, -2px) 0 0 0;
+    font-size: clamp(0.1rem, 0vw, 0.2rem);
+    line-height: 1.4;
+  }
+  
+  .asset-logo-small {
+    height: clamp(16px, 2vw, 24px);
+    margin-bottom: clamp(-6px, 0vw, -2px);
+  }
+  
+  .footer {
+    margin-top: clamp(-2px, 0.7vw, 4px);
+    font-size: clamp(0.15rem, 0.2vw, 0.3rem);
+  }
+}
+
+/* 1366x768 - Zoom 200% */
+@media (width: 1366px) and (height: 768px) and (min-resolution: 2dppx) {
+  .login-container {
+    width: min(200px, 64vw);
+    padding: clamp(-2px, 0.8vw, 6px) clamp(-4px, 0.4vw, 0px);
+    max-height: 64vh;
+  }
+  
+  .logo-asset {
+    max-width: min(75px, 16vw);
+    max-height: min(35px, 3vh);
+  }
+  
+  h1 {
+    font-size: clamp(0.25rem, 0.2vw, 0.45rem);
+    margin-bottom: clamp(-6px, 0.2vw, -2px);
+  }
+  
+  .form-group {
+    margin-bottom: clamp(-8px, 0vw, -4px);
+  }
+  
+  label {
+    font-size: clamp(0.2rem, 0vw, 0.3rem);
+    margin-bottom: clamp(-9px, -0.6vw, -7px);
+  }
+  
+  input[type="email"], input[type="text"] {
+    padding: clamp(-8px, 0.2vw, -4px) clamp(-10px, -0.2vw, -6px);
+    font-size: clamp(0.25rem, 0vw, 0.35rem);
+  }
+  
+  button[type="submit"] {
+    padding: clamp(-8px, 0.2vw, -4px);
+    font-size: clamp(0.25rem, 0vw, 0.35rem);
+    margin-bottom: clamp(-10px, -0.2vw, -6px);
+  }
+  
+  .register-btn {
+    padding: clamp(-10px, 0vw, -6px);
+    font-size: clamp(0.15rem, -0.2vw, 0.25rem);
+    margin-bottom: clamp(-8px, 0vw, -4px);
+  }
+  
+  .info {
+    margin-top: clamp(-8px, 0vw, -2px);
+    font-size: clamp(0.05rem, -0.3vw, 0.15rem);
+  }
+  
+  .info p {
+    margin: clamp(-10px, -0.4vw, -6px) 0 0 0;
+    font-size: clamp(0rem, -0.4vw, 0.1rem);
+    line-height: 1.4;
+  }
+  
+  .asset-logo-small {
+    height: clamp(10px, 1.4vw, 18px);
+    margin-bottom: clamp(-10px, -0.4vw, -6px);
+  }
+  
+  .footer {
+    margin-top: clamp(-6px, 0.2vw, 0px);
+    font-size: clamp(0.05rem, -0.3vw, 0.2rem);
+  }
+}
+
+/* ===== ZOOM 250% POR RESOLUÇÃO ===== */
+
+/* 1920x1080 - Zoom 250% */
+@media (width: 1920px) and (height: 1080px) and (min-resolution: 2.5dppx) {
+  .login-container {
+    width: min(200px, 68vw);
+    padding: clamp(0px, 1vw, 10px) clamp(-2px, 0.6vw, 4px);
+    max-height: 68vh;
+  }
+  
+  .logo-asset {
+    max-width: min(80px, 20vw);
+    max-height: min(45px, 4vh);
+  }
+  
+  h1 {
+    font-size: clamp(0.25rem, 0.5vw, 0.45rem);
+    margin-bottom: clamp(-4px, 0.5vw, 0px);
+  }
+  
+  .form-group {
+    margin-bottom: clamp(-6px, 0.3vw, -2px);
+  }
+  
+  label {
+    font-size: clamp(0.2rem, 0.3vw, 0.3rem);
+    margin-bottom: clamp(-7px, -0.4vw, -5px);
+  }
+  
+  input[type="email"], input[type="text"] {
+    padding: clamp(-6px, 0.5vw, -2px) clamp(-8px, 0.1vw, -4px);
+    font-size: clamp(0.25rem, 0.3vw, 0.35rem);
+  }
+  
+  button[type="submit"] {
+    padding: clamp(-6px, 0.5vw, -2px);
+    font-size: clamp(0.25rem, 0.3vw, 0.35rem);
+    margin-bottom: clamp(-8px, 0.1vw, -4px);
+  }
+  
+  .register-btn {
+    padding: clamp(-8px, 0.3vw, -4px);
+    font-size: clamp(0.15rem, 0.1vw, 0.25rem);
+    margin-bottom: clamp(-6px, 0.3vw, -2px);
+  }
+  
+  .info {
+    margin-top: clamp(-6px, 0.3vw, 0px);
+    font-size: clamp(0.05rem, 0vw, 0.15rem);
+  }
+  
+  .info p {
+    margin: clamp(-8px, -0.2vw, -4px) 0 0 0;
+    font-size: clamp(0rem, -0.2vw, 0.1rem);
+    line-height: 1.4;
+  }
+  
+  .asset-logo-small {
+    height: clamp(12px, 1.6vw, 20px);
+    margin-bottom: clamp(-8px, -0.2vw, -4px);
+  }
+  
+  .footer {
+    margin-top: clamp(-4px, 0.5vw, 2px);
+    font-size: clamp(0.05rem, 0vw, 0.2rem);
+  }
+}
+
+/* ===== ZOOM 300% POR RESOLUÇÃO ===== */
+
+/* 1920x1080 - Zoom 300% */
+@media (width: 1920px) and (height: 1080px) and (min-resolution: 3dppx) {
+  .login-container {
+    width: min(160px, 64vw);
+    padding: clamp(-2px, 0.8vw, 8px) clamp(-4px, 0.4vw, 2px);
+    max-height: 64vh;
+  }
+  
+  .logo-asset {
+    max-width: min(60px, 16vw);
+    max-height: min(35px, 3vh);
+  }
+  
+  h1 {
+    font-size: clamp(0.15rem, 0.3vw, 0.35rem);
+    margin-bottom: clamp(-6px, 0.3vw, -2px);
+  }
+  
+  .form-group {
+    margin-bottom: clamp(-8px, 0.1vw, -4px);
+  }
+  
+  label {
+    font-size: clamp(0.1rem, 0.1vw, 0.2rem);
+    margin-bottom: clamp(-9px, -0.6vw, -7px);
+  }
+  
+  input[type="email"], input[type="text"] {
+    padding: clamp(-8px, 0.3vw, -4px) clamp(-10px, -0.1vw, -6px);
+    font-size: clamp(0.15rem, 0.1vw, 0.25rem);
+  }
+  
+  button[type="submit"] {
+    padding: clamp(-8px, 0.3vw, -4px);
+    font-size: clamp(0.15rem, 0.1vw, 0.25rem);
+    margin-bottom: clamp(-10px, -0.1vw, -6px);
+  }
+  
+  .register-btn {
+    padding: clamp(-10px, 0.1vw, -6px);
+    font-size: clamp(0.05rem, -0.1vw, 0.15rem);
+    margin-bottom: clamp(-8px, 0.1vw, -4px);
+  }
+  
+  .info {
+    margin-top: clamp(-8px, 0.1vw, -2px);
+    font-size: clamp(-0.05rem, -0.2vw, 0.05rem);
+  }
+  
+  .info p {
+    margin: clamp(-10px, -0.4vw, -6px) 0 0 0;
+    font-size: clamp(-0.1rem, -0.4vw, 0rem);
+    line-height: 1.4;
+  }
+  
+  .asset-logo-small {
+    height: clamp(8px, 1.2vw, 16px);
+    margin-bottom: clamp(-10px, -0.4vw, -6px);
+  }
+  
+  .footer {
+    margin-top: clamp(-6px, 0.3vw, 0px);
+    font-size: clamp(-0.05rem, -0.2vw, 0.1rem);
+  }
+}
+
+/* ===== MOBILE RESPONSIVE ===== */
+
+/* Mobile - Tablets e celulares grandes */
+@media (max-width: 768px) {
+  body, #root, .main-bg {
+    height: 100dvh;
+    overflow: hidden;
+    overflow-y: hidden;
+  }
+  
+  .background-mesh {
+    height: 100dvh;
+  }
+  
+  .login-container {
+    width: min(400px, 92vw);
+    padding: clamp(20px, 4vw, 28px) clamp(16px, 3vw, 24px);
+    max-height: 90vh;
+    max-height: 90dvh;
+    /* Garante que não tenha scroll no mobile */
+    overflow: hidden;
+    min-height: fit-content;
+    height: auto;
+  }
+  
+  .logo-asset {
+    max-width: min(180px, 45vw);
+    max-height: min(100px, 18vh);
+  }
+  
+  h1 {
+    font-size: clamp(1rem, 3vw, 1.3rem);
+    margin-bottom: clamp(16px, 3vw, 20px);
+  }
+  
+  .form-group {
+    margin-bottom: clamp(12px, 2.5vw, 16px);
+  }
+  
+  label {
+    font-size: clamp(0.9rem, 2.5vw, 1rem);
+    margin-bottom: clamp(6px, 1.5vw, 8px);
+  }
+  
+  input[type="email"], input[type="text"] {
+    padding: clamp(12px, 2.5vw, 16px) clamp(10px, 2vw, 14px);
+    font-size: clamp(0.95rem, 2.5vw, 1.05rem);
+  }
+  
+  button[type="submit"] {
+    padding: clamp(12px, 2.5vw, 16px);
+    font-size: clamp(0.95rem, 2.5vw, 1.05rem);
+    margin-bottom: clamp(10px, 2vw, 14px);
+  }
+  
+  .register-btn {
+    padding: clamp(10px, 2.2vw, 14px);
+    font-size: clamp(0.85rem, 2.2vw, 0.95rem);
+    margin-bottom: clamp(12px, 2.5vw, 16px);
+  }
+  
+  .info {
+    margin-top: clamp(16px, 3vw, 20px);
+    font-size: clamp(0.75rem, 2vw, 0.85rem);
+  }
+  
+  .info p {
+    margin: clamp(12px, 2.5vw, 16px) 0 0 0;
+    font-size: clamp(0.7rem, 2vw, 0.8rem);
+    line-height: 1.4;
+  }
+  
+  .asset-logo-small {
+    height: clamp(50px, 6vw, 60px);
+    margin-bottom: clamp(12px, 2.5vw, 16px);
+  }
+  
+  .footer {
+    margin-top: clamp(20px, 3.5vw, 24px);
+    font-size: clamp(0.75rem, 2vw, 0.85rem);
+  }
+}
+
+/* Mobile - Celulares médios */
+@media (max-width: 480px) {
+  body, #root, .main-bg {
+    height: 100dvh;
+    overflow: hidden;
+    overflow-y: hidden;
+  }
+  
+  .background-mesh {
+    height: 100dvh;
+  }
+  
+  .login-container {
+    width: min(350px, 94vw);
+    padding: clamp(16px, 3.5vw, 24px) clamp(12px, 2.5vw, 20px);
+    max-height: 92vh;
+    max-height: 92dvh;
+  }
+  
+  .logo-asset {
+    max-width: min(160px, 42vw);
+    max-height: min(90px, 16vh);
+  }
+  
+  h1 {
+    font-size: clamp(0.9rem, 2.8vw, 1.2rem);
+    margin-bottom: clamp(14px, 2.8vw, 18px);
+  }
+  
+  .form-group {
+    margin-bottom: clamp(10px, 2.2vw, 14px);
+  }
+  
+  label {
+    font-size: clamp(0.8rem, 2.2vw, 0.9rem);
+    margin-bottom: clamp(5px, 1.2vw, 7px);
+  }
+  
+  input[type="email"], input[type="text"] {
+    padding: clamp(10px, 2.2vw, 14px) clamp(8px, 1.8vw, 12px);
+    font-size: clamp(0.85rem, 2.2vw, 0.95rem);
+  }
+  
+  button[type="submit"] {
+    padding: clamp(10px, 2.2vw, 14px);
+    font-size: clamp(0.85rem, 2.2vw, 0.95rem);
+    margin-bottom: clamp(8px, 1.8vw, 12px);
+  }
+  
+  .register-btn {
+    padding: clamp(8px, 2vw, 12px);
+    font-size: clamp(0.75rem, 2vw, 0.85rem);
+    margin-bottom: clamp(10px, 2.2vw, 14px);
+  }
+  
+  .info {
+    margin-top: clamp(14px, 2.8vw, 18px);
+    font-size: clamp(0.65rem, 1.8vw, 0.75rem);
+  }
+  
+  .info p {
+    margin: clamp(10px, 2.2vw, 14px) 0 0 0;
+    font-size: clamp(0.6rem, 1.8vw, 0.7rem);
+    line-height: 1.4;
+  }
+  
+  .asset-logo-small {
+    height: clamp(44px, 5.5vw, 54px);
+    margin-bottom: clamp(10px, 2.2vw, 14px);
+  }
+  
+  .footer {
+    margin-top: clamp(16px, 3vw, 20px);
+    font-size: clamp(0.65rem, 1.8vw, 0.75rem);
+  }
+}
+
+/* Mobile - Celulares pequenos */
+@media (max-width: 360px) {
+  body, #root, .main-bg {
+    height: 100dvh;
+    overflow: hidden;
+    overflow-y: hidden;
+  }
+  
+  .background-mesh {
+    height: 100dvh;
+  }
+  
+  .login-container {
+    width: min(300px, 96vw);
+    padding: clamp(12px, 3vw, 20px) clamp(8px, 2vw, 16px);
+    max-height: 94vh;
+    max-height: 94dvh;
+  }
+  
+  .logo-asset {
+    max-width: min(140px, 38vw);
+    max-height: min(80px, 14vh);
+  }
+  
+  h1 {
+    font-size: clamp(0.8rem, 2.5vw, 1.1rem);
+    margin-bottom: clamp(12px, 2.5vw, 16px);
+  }
+  
+  .form-group {
+    margin-bottom: clamp(8px, 2vw, 12px);
+  }
+  
+  label {
+    font-size: clamp(0.7rem, 2vw, 0.8rem);
+    margin-bottom: clamp(4px, 1vw, 6px);
+  }
+  
+  input[type="email"], input[type="text"] {
+    padding: clamp(8px, 2vw, 12px) clamp(6px, 1.5vw, 10px);
+    font-size: clamp(0.75rem, 2vw, 0.85rem);
+  }
+  
+  button[type="submit"] {
+    padding: clamp(8px, 2vw, 12px);
+    font-size: clamp(0.75rem, 2vw, 0.85rem);
+    margin-bottom: clamp(6px, 1.5vw, 10px);
+  }
+  
+  .register-btn {
+    padding: clamp(6px, 1.8vw, 10px);
+    font-size: clamp(0.65rem, 1.8vw, 0.75rem);
+    margin-bottom: clamp(8px, 2vw, 12px);
+  }
+  
+  .info {
+    margin-top: clamp(12px, 2.5vw, 16px);
+    font-size: clamp(0.55rem, 1.5vw, 0.65rem);
+  }
+  
+  .info p {
+    margin: clamp(8px, 2vw, 12px) 0 0 0;
+    font-size: clamp(0.5rem, 1.5vw, 0.6rem);
+    line-height: 1.4;
+  }
+  
+  .asset-logo-small {
+    height: clamp(38px, 5vw, 48px);
+    margin-bottom: clamp(8px, 2vw, 12px);
+  }
+  
+  .footer {
+    margin-top: clamp(12px, 2.5vw, 16px);
+    font-size: clamp(0.55rem, 1.5vw, 0.65rem);
+  }
+}
+
+/* Mobile - Celulares muito pequenos */
+@media (max-width: 320px) {
+  body, #root, .main-bg {
+    height: 100dvh;
+    overflow: hidden;
+    overflow-y: hidden;
+  }
+  
+  .background-mesh {
+    height: 100dvh;
+  }
+  
+  .login-container {
+    width: min(280px, 98vw);
+    padding: clamp(10px, 2.5vw, 18px) clamp(6px, 1.5vw, 14px);
+    max-height: 96vh;
+    max-height: 96dvh;
+  }
+  
+  .logo-asset {
+    max-width: min(120px, 35vw);
+    max-height: min(70px, 12vh);
+  }
+  
+  h1 {
+    font-size: clamp(0.7rem, 2.2vw, 1rem);
+    margin-bottom: clamp(10px, 2.2vw, 14px);
+  }
+  
+  .form-group {
+    margin-bottom: clamp(6px, 1.8vw, 10px);
+  }
+  
+  label {
+    font-size: clamp(0.6rem, 1.8vw, 0.7rem);
+    margin-bottom: clamp(3px, 0.8vw, 5px);
+  }
+  
+  input[type="email"], input[type="text"] {
+    padding: clamp(6px, 1.8vw, 10px) clamp(4px, 1.2vw, 8px);
+    font-size: clamp(0.65rem, 1.8vw, 0.75rem);
+  }
+  
+  button[type="submit"] {
+    padding: clamp(6px, 1.8vw, 10px);
+    font-size: clamp(0.65rem, 1.8vw, 0.75rem);
+    margin-bottom: clamp(4px, 1.2vw, 8px);
+  }
+  
+  .register-btn {
+    padding: clamp(4px, 1.5vw, 8px);
+    font-size: clamp(0.55rem, 1.5vw, 0.65rem);
+    margin-bottom: clamp(6px, 1.8vw, 10px);
+  }
+  
+  .info {
+    margin-top: clamp(10px, 2.2vw, 14px);
+    font-size: clamp(0.45rem, 1.2vw, 0.55rem);
+  }
+  
+  .info p {
+    margin: clamp(6px, 1.8vw, 10px) 0 0 0;
+    font-size: clamp(0.4rem, 1.2vw, 0.5rem);
+    line-height: 1.4;
+  }
+  
+  .asset-logo-small {
+    height: clamp(32px, 4.5vw, 42px);
+    margin-bottom: clamp(6px, 1.8vw, 10px);
+  }
+  
+  .footer {
+    margin-top: clamp(10px, 2.2vw, 14px);
+    font-size: clamp(0.45rem, 1.2vw, 0.55rem);
+  }
+}
+
+/* Mobile - Orientação landscape */
+@media (max-height: 500px) and (orientation: landscape) {
+  .login-container {
+    width: min(450px, 90vw);
+    padding: clamp(12px, 2.5vw, 18px) clamp(10px, 2vw, 16px);
+    max-height: 88vh;
+  }
+  
+  .logo-asset {
+    max-width: min(120px, 25vw);
+    max-height: min(60px, 10vh);
+  }
+  
+  h1 {
+    font-size: clamp(0.8rem, 2vw, 1rem);
+    margin-bottom: clamp(8px, 2vw, 12px);
+  }
+  
+  .form-group {
+    margin-bottom: clamp(6px, 1.5vw, 10px);
+  }
+  
+  label {
+    font-size: clamp(0.7rem, 1.8vw, 0.8rem);
+    margin-bottom: clamp(3px, 0.8vw, 5px);
+  }
+  
+  input[type="email"], input[type="text"] {
+    padding: clamp(6px, 1.8vw, 10px) clamp(4px, 1.2vw, 8px);
+    font-size: clamp(0.75rem, 1.8vw, 0.85rem);
+  }
+  
+  button[type="submit"] {
+    padding: clamp(6px, 1.8vw, 10px);
+    font-size: clamp(0.75rem, 1.8vw, 0.85rem);
+    margin-bottom: clamp(4px, 1.2vw, 8px);
+  }
+  
+  .register-btn {
+    padding: clamp(4px, 1.5vw, 8px);
+    font-size: clamp(0.65rem, 1.5vw, 0.75rem);
+    margin-bottom: clamp(6px, 1.8vw, 10px);
+  }
+  
+  .info {
+    margin-top: clamp(8px, 2vw, 12px);
+    font-size: clamp(0.55rem, 1.2vw, 0.65rem);
+  }
+  
+  .info p {
+    margin: clamp(6px, 1.8vw, 10px) 0 0 0;
+    font-size: clamp(0.5rem, 1.2vw, 0.6rem);
+    line-height: 1.4;
+  }
+  
+  .asset-logo-small {
+    height: clamp(36px, 4vw, 46px);
+    margin-bottom: clamp(6px, 1.8vw, 10px);
+  }
+  
+  .footer {
+    margin-top: clamp(8px, 2vw, 12px);
+    font-size: clamp(0.55rem, 1.2vw, 0.65rem);
+  }
+}
+
+
+

@@ -6,6 +6,7 @@ function processRegistration($data) {
     $nome = $data['nome'] ?? '';
     $sobrenome = $data['sobrenome'] ?? '';
     $email = $data['email'] ?? '';
+    $telefone = $data['telefone'] ?? '';
     if (!$nome || !$sobrenome || !$email) {
         return ['status' => 'error', 'message' => 'Por favor, preencha todos os campos.'];
     }
@@ -41,7 +42,7 @@ function processRegistration($data) {
                 <CITY xmlns=\"http://schemas.datastream.net/MP_fields\"></CITY>
                 <STATE xmlns=\"http://schemas.datastream.net/MP_fields\"></STATE>
                 <ZIP xmlns=\"http://schemas.datastream.net/MP_fields\"></ZIP>
-                <PRIMARYPHONE xmlns=\"http://schemas.datastream.net/MP_fields\"></PRIMARYPHONE>
+                <PRIMARYPHONE xmlns=\"http://schemas.datastream.net/MP_fields\">$telefone</PRIMARYPHONE>
                 <SECONDARYPHONE xmlns=\"http://schemas.datastream.net/MP_fields\"></SECONDARYPHONE>
                 <TERTIARYPHONE xmlns=\"http://schemas.datastream.net/MP_fields\"></TERTIARYPHONE>
                 <PRIMARYFAX xmlns=\"http://schemas.datastream.net/MP_fields\"></PRIMARYFAX>
@@ -52,6 +53,10 @@ function processRegistration($data) {
                 <COMPANYNAME xmlns=\"http://schemas.datastream.net/MP_fields\"></COMPANYNAME>
                 <EMAILFAX xmlns=\"http://schemas.datastream.net/MP_fields\"></EMAILFAX>
                 <EXTERNALCONTACTID xmlns=\"http://schemas.datastream.net/MP_fields\">$email</EXTERNALCONTACTID>
+                <LANGUAGEID xmlns=\"http://schemas.datastream.net/MP_fields\">
+                    <LANGUAGECODE>PT</LANGUAGECODE>
+                    <DESCRIPTION>PORTUGUÊS</DESCRIPTION>
+                </LANGUAGEID>
             </ContactInfo>
         </MP3520_AddContactInfo_001>
     </Body>";
