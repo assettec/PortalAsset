@@ -11,21 +11,100 @@ function App() {
   const [registerLoading, setRegisterLoading] = useState(false);
   const [regForm, setRegForm] = useState({ nome: '', sobrenome: '', email: '', telefone: '' });
   const [loginEmail, setLoginEmail] = useState('');
-  const [isDesktop, setIsDesktop] = useState(false);
 
   const [loginLoading, setLoginLoading] = useState(false);
   const [loginError, setLoginError] = useState('');
 
-  // Detecta se é desktop
+  // CONTROLA scroll quando teclado abre/fecha na página de login - SOLUÇÃO AGRESSIVA
   useEffect(() => {
-    const checkDevice = () => {
-      setIsDesktop(window.innerWidth > 768);
+    let originalHeight = window.innerHeight;
+    let isKeyboardOpen = false;
+
+    const preventScroll = (e) => {
+      if (isKeyboardOpen) {
+        e.preventDefault();
+        e.stopPropagation();
+        return false;
+      }
     };
-    
-    checkDevice();
-    window.addEventListener('resize', checkDevice);
-    
-    return () => window.removeEventListener('resize', checkDevice);
+
+    const handleResize = () => {
+      const newHeight = window.innerHeight;
+      const heightDifference = originalHeight - newHeight;
+
+      // Consideramos teclado aberto se a altura diminuiu significativamente
+      if (heightDifference > 100 && !isKeyboardOpen) {
+        isKeyboardOpen = true;
+        document.body.classList.add('keyboard-open');
+        console.log('Teclado aberto detectado na página de login - altura diminuiu:', heightDifference);
+        
+        // BLOQUEIA eventos de scroll
+        document.addEventListener('touchmove', preventScroll, { passive: false });
+        document.addEventListener('wheel', preventScroll, { passive: false });
+        document.addEventListener('scroll', preventScroll, { passive: false });
+        
+        // BLOQUEIA no login-container também
+        const loginContainer = document.querySelector('.login-container');
+        if (loginContainer) {
+          loginContainer.addEventListener('touchmove', preventScroll, { passive: false });
+          loginContainer.addEventListener('wheel', preventScroll, { passive: false });
+          loginContainer.addEventListener('scroll', preventScroll, { passive: false });
+        }
+      } 
+      // Consideramos teclado fechado se a altura voltou ao normal
+      else if (heightDifference < 50 && isKeyboardOpen) {
+        isKeyboardOpen = false;
+        document.body.classList.remove('keyboard-open');
+        console.log('Teclado fechado detectado na página de login - altura restaurada');
+        originalHeight = newHeight;
+        
+        // REMOVE eventos de scroll
+        document.removeEventListener('touchmove', preventScroll);
+        document.removeEventListener('wheel', preventScroll);
+        document.removeEventListener('scroll', preventScroll);
+        
+        // REMOVE do login-container também
+        const loginContainer = document.querySelector('.login-container');
+        if (loginContainer) {
+          loginContainer.removeEventListener('touchmove', preventScroll);
+          loginContainer.removeEventListener('wheel', preventScroll);
+          loginContainer.removeEventListener('scroll', preventScroll);
+        }
+      }
+    };
+
+    const handleFocusIn = (e) => {
+      const isInLoginForm = e.target.closest('.login-container');
+      if (isInLoginForm && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.tagName === 'SELECT')) {
+        // Força scroll para o elemento
+        setTimeout(() => {
+          e.target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }, 300);
+      }
+    };
+
+    window.addEventListener('resize', handleResize);
+    document.addEventListener('focusin', handleFocusIn);
+
+    return () => {
+      window.removeEventListener('resize', handleResize);
+      document.removeEventListener('focusin', handleFocusIn);
+      
+      // Remove eventos de scroll
+      document.removeEventListener('touchmove', preventScroll);
+      document.removeEventListener('wheel', preventScroll);
+      document.removeEventListener('scroll', preventScroll);
+      
+      // Remove do login-container
+      const loginContainer = document.querySelector('.login-container');
+      if (loginContainer) {
+        loginContainer.removeEventListener('touchmove', preventScroll);
+        loginContainer.removeEventListener('wheel', preventScroll);
+        loginContainer.removeEventListener('scroll', preventScroll);
+      }
+      
+      document.body.classList.remove('keyboard-open');
+    };
   }, []);
 
   const handleLogin = async (e) => {
@@ -244,30 +323,22 @@ function App() {
         <img src={LOGO_SRC} alt="Logo AssetTec" className="logo-asset" />
         <h1>Acesse o Portal para serviços de<br />manutenção</h1>
         <form onSubmit={handleLogin} autoComplete="off">
-          {isDesktop ? (
-            <button type="submit" className="microsoft-login-btn" disabled={loginLoading}>
-              {loginLoading ? 'Conectando...' : 'Logar com Microsoft'}
-            </button>
-          ) : (
-            <div className="form-group">
-              <label htmlFor="email">E-mail:</label>
-              <input
-                type="email"
-                id="email"
-                name="email"
-                required
-                placeholder="usuario@email.com"
-                value={loginEmail}
-                onChange={e => setLoginEmail(e.target.value)}
-                autoComplete="username"
-              />
-            </div>
-          )}
-          {!isDesktop && (
-            <button type="submit" disabled={loginLoading}>
-              {loginLoading ? 'Verificando...' : 'Entrar'}
-            </button>
-          )}
+          <div className="form-group">
+            <label htmlFor="email">E-mail:</label>
+            <input
+              type="email"
+              id="email"
+              name="email"
+              required
+              placeholder="usuario@email.com"
+              value={loginEmail}
+              onChange={e => setLoginEmail(e.target.value)}
+              autoComplete="username"
+            />
+          </div>
+          <button type="submit" disabled={loginLoading}>
+            {loginLoading ? 'Verificando...' : 'Entrar'}
+          </button>
           {loginError && (
             <div style={{ 
               color: '#ef4444', 
@@ -287,7 +358,6 @@ function App() {
         </form>
         <div className="info">
           <img src="/AssetLogo.png" alt="Asset Logo" className="asset-logo-small" />
-          <p>Ao clicar em Entrar, você será redirecionado para a tela oficial da Microsoft© para autenticação segura.<br />Sua senha nunca será armazenada ou visualizada por este sistema.</p>
         </div>
       </div>
       <div className="footer">&copy; 2025 Asset. Todos os direitos reservados.</div>
